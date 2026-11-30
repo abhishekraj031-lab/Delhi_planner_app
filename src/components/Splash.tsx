@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Easing, View, useWindowDimensions } from 'react-native';
-import Svg, { Ellipse, Path } from 'react-native-svg';
+import Svg, { Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
 import { colors } from '../theme';
 import { Txt } from './ui';
 import { post } from '../lib/bridge';
@@ -78,7 +78,15 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
         </Svg>
         <Animated.View style={{ position: 'absolute', left: 240 * k, top: 210 * k, width: 240 * k, height: 300 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
           <Svg width={240 * k} height={300 * k} viewBox="10 4 80 100">
-            <AnimatedPath d={G_PATH} stroke="#ffffff" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none"
+            <Defs>
+              <LinearGradient id="gpin" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0" stopColor="#FFE45C" />
+                <Stop offset="0.33" stopColor="#FFFFFF" />
+                <Stop offset="0.62" stopColor="#FF5FA2" />
+                <Stop offset="1" stopColor="#7C5CFF" />
+              </LinearGradient>
+            </Defs>
+            <AnimatedPath d={G_PATH} stroke="url(#gpin)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none"
               strokeDasharray={[G_LEN, G_LEN]} strokeDashoffset={a.dash} opacity={a.show} />
           </Svg>
         </Animated.View>
