@@ -409,7 +409,7 @@ export default function App() {
   const [loaded] = useFonts({ Outfit_900Black, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, NotoSansDevanagari_400Regular, NotoSansDevanagari_500Medium, NotoSansDevanagari_600SemiBold, NotoSansDevanagari_700Bold });
   // Keep the orange launch colour on screen while fonts load, so the app never flashes white before the splash plays.
   useEffect(() => { if (loaded) requestAnimationFrame(() => { SplashScreen.hideAsync().catch(() => {}); }); }, [loaded]);
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.primary }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: '#ffffff' }} />;
   return <SafeAreaProvider><LangProvider><Root /></LangProvider></SafeAreaProvider>;
 }
 

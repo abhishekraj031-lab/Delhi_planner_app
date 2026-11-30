@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Easing, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, Ellipse, LinearGradient, Path, Stop } from 'react-native-svg';
+import Svg, { Defs, Ellipse, G, LinearGradient, Mask, Path, Stop } from 'react-native-svg';
 import { colors } from '../theme';
 import { Txt } from './ui';
 import { post } from '../lib/bridge';
@@ -59,7 +59,7 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
   }, [k, ms]);
 
   useEffect(() => {
-    post({ dx: 'bar', bg: colors.primary, fg: '#ffffff' }); // preview only: colour the phone's status bar to match
+    post({ dx: 'bar', bg: '#ffffff', fg: '#111216' }); // preview only: colour the phone's status bar to match
     const run = Animated.timing(T, { toValue: ms, duration: ms, easing: Easing.linear, useNativeDriver: false });
     run.start(({ finished }) => { if (finished) { post({ dx: 'bar', bg: '#ffffff', fg: '#111216' }); onDone(); } });
     return () => run.stop();
@@ -68,32 +68,48 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
 
   const S = 720 * k;
   return (
-    <Animated.View accessibilityLabel="Ghummakad" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: a.out, transform: [{ scale: a.out.interpolate({ inputRange: [0, 1], outputRange: [1.06, 1] }) }] }}>
-      <StatusBar style="light" />
+    <Animated.View accessibilityLabel="Ghummakad" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', opacity: a.out, transform: [{ scale: a.out.interpolate({ inputRange: [0, 1], outputRange: [1.06, 1] }) }] }}>
+      <StatusBar style="dark" />
       <View style={{ width: S, height: S, marginTop: -46 }}>
         <Svg width={S} height={S} viewBox="0 0 720 720" style={{ position: 'absolute', left: 0, top: 0 }}>
           {a.ripple.map((r, i) => (
-            <AnimatedEllipse key={i} cx={360} cy={450} rx={r.rx} ry={r.ry} stroke="#ffffff" strokeWidth={4} fill="none" opacity={r.op} />
+            <AnimatedEllipse key={i} cx={360} cy={450} rx={r.rx} ry={r.ry} stroke={colors.primary} strokeWidth={4} fill="none" opacity={r.op} />
           ))}
         </Svg>
         <Animated.View style={{ position: 'absolute', left: 240 * k, top: 210 * k, width: 240 * k, height: 300 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
           <Svg width={240 * k} height={300 * k} viewBox="10 4 80 100">
             <Defs>
-              <LinearGradient id="gpin" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor="#FFE45C" />
-                <Stop offset="0.33" stopColor="#FFFFFF" />
-                <Stop offset="0.62" stopColor="#FF5FA2" />
-                <Stop offset="1" stopColor="#7C5CFF" />
+              <LinearGradient id="gBase" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="94">
+                <Stop offset="0" stopColor="#EE6A5B" />
+                <Stop offset="0.45" stopColor="#F7A93B" />
+                <Stop offset="0.72" stopColor="#FFC445" />
+                <Stop offset="1" stopColor="#EE6A5B" />
               </LinearGradient>
+              <LinearGradient id="gTop" gradientUnits="userSpaceOnUse" x1="72" y1="22" x2="24" y2="46">
+                <Stop offset="0" stopColor="#9BE15D" />
+                <Stop offset="1" stopColor="#2FC6C9" />
+              </LinearGradient>
+              <LinearGradient id="gBar" gradientUnits="userSpaceOnUse" x1="52" y1="44" x2="78" y2="58">
+                <Stop offset="0" stopColor="#7AD0FF" />
+                <Stop offset="1" stopColor="#3E9BFF" />
+              </LinearGradient>
+              <Mask id="gReveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="110">
+                <AnimatedPath d={G_PATH} stroke="#ffffff" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none"
+                  strokeDasharray={[G_LEN, G_LEN]} strokeDashoffset={a.dash} opacity={a.show} />
+              </Mask>
             </Defs>
-            <AnimatedPath d={G_PATH} stroke="url(#gpin)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none"
-              strokeDasharray={[G_LEN, G_LEN]} strokeDashoffset={a.dash} opacity={a.show} />
+            <G mask="url(#gReveal)">
+              <Path d={G_PATH} transform="translate(0 2.5)" stroke="#000000" strokeOpacity={0.18} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <Path d={G_PATH} stroke="url(#gBase)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <Path d={G_PATH} stroke="url(#gTop)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="62 400" />
+              <Path d={G_PATH} stroke="url(#gBar)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="40 400" strokeDashoffset={-172} />
+            </G>
           </Svg>
         </Animated.View>
         <View style={{ position: 'absolute', left: 0, right: 0, top: 466 * k, flexDirection: 'row', justifyContent: 'center' }}>
           {WORD.map((c, i) => (
             <Animated.View key={i} style={{ opacity: a.letters[i].op, transform: [{ translateY: a.letters[i].y }, { scale: a.letters[i].sc }] }}>
-              <Txt style={{ fontSize: 92 * k, color: colors.white, fontFamily: 'Outfit_900Black', letterSpacing: -2 * k, lineHeight: 100 * k }}>{c}</Txt>
+              <Txt style={{ fontSize: 92 * k, color: '#1c1c1e', fontFamily: 'Outfit_900Black', letterSpacing: -2 * k, lineHeight: 100 * k }}>{c}</Txt>
             </Animated.View>
           ))}
         </View>
