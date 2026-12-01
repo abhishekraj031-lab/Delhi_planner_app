@@ -155,7 +155,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   {p.duration ? (
                     <View style={[s.pill, { backgroundColor: colors.fill, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
                       <Clock size={14} color={colors.ink} strokeWidth={2.2} />
-                      <Txt w="semi" style={{ fontSize: 13 }}>{tr('Usually {time}', { time: p.duration })}</Txt>
+                      <Txt w="semi" style={{ fontSize: 13 }}>{tr('Typical visit: {time}', { time: p.duration })}</Txt>
                     </View>
                   ) : null}
                   {p.kidsFriendly ? (
@@ -241,7 +241,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 <Txt style={{ fontSize: 12, lineHeight: 18, color: colors.sub }}>
                   {tr('Source: {source}.', { source: p.source })} {p.verifiedNote}
                   {p.photoCredit ? `\n${tr('Photo: {credit} (Wikimedia Commons)', { credit: p.photoCredit })}` : ''}
-                  {p.duration && p.durationSource ? `\n${tr('Visit time: {source}.', { source: p.durationSource })}` : ''}
+                  {p.duration && p.durationSource ? `\n${tr('Typical visit time is how long people usually spend here, including walking around. Source: {source}.', { source: p.durationSource })}` : ''}
                   {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
                 </Txt>
                 <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
