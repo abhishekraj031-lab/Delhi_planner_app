@@ -20,6 +20,10 @@ export type Place = {
   tickets: Ticket[]; rules: Rule[];
   partialNote: string | null; partialNoteByDay: Record<string, string>;
   metro: string | null; metroUnverified?: boolean; duration: string | null; description: string | null;
+  /** Where the typical visit time comes from. */
+  durationSource?: string;
+  /** Set only when a published list names this place as good for kids. The text names the list(s). The chip stays hidden otherwise. */
+  kidsFriendly?: string;
   /** Short tips shown in the Things to know card. The card stays hidden while this is empty. */
   thingsToKnow?: string[];
   /** Official booking page. The Book tickets button stays hidden while this is null. */

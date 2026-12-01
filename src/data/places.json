@@ -74,7 +74,9 @@
       "count": 183818,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify",
+    "kidsFriendly": "MomJunction"
   },
   {
     "id": "pq",
@@ -144,7 +146,9 @@
       "count": 33533,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Earlier research notes",
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "humayun-s-tomb",
@@ -206,7 +210,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": "JLN Stadium",
-    "duration": null,
+    "duration": "2–3 hrs",
     "description": "A magnificent garden tomb near the crossing of Mathura Road and Lodhi Road, and the first substantial example of Mughal architecture in India. It was built in 1565 by Humayun’s senior widow Bega Begum, and the last Mughal emperor Bahadur Shah II was captured here in 1857.",
     "bookUrl": null,
     "bookable": false,
@@ -221,7 +225,8 @@
       "count": 52448,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify"
   },
   {
     "id": "qutub-minar",
@@ -288,7 +293,7 @@
     "partialNote": "Parts of the complex are closed for repairs (ASI report, Sept 2026).",
     "partialNoteByDay": {},
     "metro": null,
-    "duration": null,
+    "duration": "2–3 hrs",
     "description": "A 72.5 m tower of red and buff sandstone begun in 1199 as a call-to-prayer tower. It is the tallest tower in India, and each storey has a balcony with honeycomb-patterned brackets.",
     "bookUrl": "https://asimustsee.nic.in/qutub-minar.php",
     "bookable": true,
@@ -303,7 +308,9 @@
       "count": 164450,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify",
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "mehrauli-archaeological-park",
@@ -343,7 +350,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": null,
-    "duration": null,
+    "duration": "2–3 hrs",
     "description": null,
     "bookUrl": null,
     "bookable": false,
@@ -358,7 +365,8 @@
       "count": 4075,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify"
   },
   {
     "id": "safdarjung-tomb",
@@ -411,7 +419,7 @@
     "partialNote": "The mosque and cells are under repair.",
     "partialNoteByDay": {},
     "metro": "Jor Bagh",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "The last enclosed garden tomb in Delhi, in the tradition of Humayun’s Tomb but smaller, built in 1753–54 for Safdarjung, the viceroy of Awadh. Its pavilions include Jangli Mahal, Moti Mahal and Badshah Pasand, and the complex has a madarsa and an ASI library over the main gateway.",
     "bookUrl": null,
     "bookable": false,
@@ -426,7 +434,8 @@
       "count": 16421,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify"
   },
   {
     "id": "tughlaqabad-fort",
@@ -466,7 +475,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": null,
-    "duration": null,
+    "duration": "2–3 hrs",
     "description": null,
     "bookUrl": null,
     "bookable": false,
@@ -481,7 +490,8 @@
       "count": 14156,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify"
   },
   {
     "id": "hauz-khas-fort",
@@ -529,7 +539,7 @@
     "partialNote": "Parts are restricted while repairs are underway.",
     "partialNoteByDay": {},
     "metro": "IIT (334 m)",
-    "duration": null,
+    "duration": "3–4 hrs",
     "description": "A 13th-century Delhi Sultanate complex with a royal water tank, a mosque, a tomb and a seminary, set among parks in South Delhi.",
     "bookUrl": null,
     "bookable": false,
@@ -544,7 +554,8 @@
       "count": 6322,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Delhi Tourism (delhitourism.travel)"
   },
   {
     "id": "agrasen-ki-baoli",
@@ -587,7 +598,7 @@
     "partialNote": "Parts are restricted while repairs are underway.",
     "partialNoteByDay": {},
     "metro": "Barakhamba Road (188 m)",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "A historic stepwell near Jantar Mantar, traditionally linked to Maharaja Agrasen. Its tiered steps and arched niches once held water and gave visitors a cool place to rest.",
     "bookUrl": null,
     "bookable": false,
@@ -602,7 +613,8 @@
       "count": 47099,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Trodly and Holidify"
   },
   {
     "id": "jantar-mantar",
@@ -655,7 +667,7 @@
     "partialNote": "Parts are restricted while repairs are underway.",
     "partialNoteByDay": {},
     "metro": "Patel Chowk",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "An observatory built in 1724 by Maharaja Jai Singh of Jaipur, with large stone instruments such as the Samrat Yantra sundial. Accurate observations can no longer be made here because of the tall buildings around.",
     "bookUrl": null,
     "bookable": false,
@@ -670,7 +682,9 @@
       "count": 36651,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Trodly and Holidify",
+    "kidsFriendly": "MomJunction"
   },
   {
     "id": "feroz-shah-kotla",
@@ -725,7 +739,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": "Delhi Gate (202 m)",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "A 14th-century Tughlaq-era fort with thick walls, bastions, a mosque, a tomb and a stepwell. An Ashokan pillar brought from Haryana stands inside.",
     "bookUrl": null,
     "bookable": false,
@@ -734,7 +748,8 @@
     "photoCredit": "Rupeshsarkar · CC BY-SA 4.0",
     "lat": 28.6358,
     "lng": 77.24,
-    "metroUnverified": true
+    "metroUnverified": true,
+    "durationSource": "TravelTriangle"
   },
   {
     "id": "lodhi-garden-tombs",
@@ -793,7 +808,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": "JLN Stadium",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "The old Lady Willingdon Park, now Lodhi Garden, beside the India International Centre on Lodhi Road. It is dotted with tombs, mosques and bridges of the Sayyid and Lodhi periods, including the octagonal tombs of Muhammad Shah and Sikandar Lodhi and the square Shish Gumbad and Bara Gumbad.",
     "bookUrl": null,
     "bookable": false,
@@ -802,7 +817,8 @@
     "photoCredit": "Amaninder · CC BY-SA 3.0",
     "lat": 28.5931,
     "lng": 77.2197,
-    "metroUnverified": false
+    "metroUnverified": false,
+    "durationSource": "Holidify"
   },
   {
     "id": "hazrat-nizamuddin-dargah",
@@ -845,7 +861,7 @@
     "partialNote": null,
     "partialNoteByDay": {},
     "metro": "Jangpura (796 m)",
-    "duration": null,
+    "duration": "1–2 hrs",
     "description": "A Sufi shrine honouring the 14th-century saint Nizamuddin Auliya and his disciple Amir Khusro. Qawwali sessions on Thursdays draw large crowds.",
     "bookUrl": null,
     "bookable": false,
@@ -860,7 +876,8 @@
       "count": 27322,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Holidify"
   },
   {
     "id": "ig",
@@ -927,7 +944,9 @@
       "count": 287820,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Earlier research notes",
+    "kidsFriendly": "MomJunction"
   },
   {
     "id": "national-war-memorial",
@@ -1037,7 +1056,8 @@
       "count": 11276,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "MomJunction (Mughal Gardens)"
   },
   {
     "id": "raj-ghat",
@@ -1229,7 +1249,9 @@
       "count": 27979,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Earlier research notes",
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "national-museum",
@@ -1299,7 +1321,8 @@
       "count": 21375,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "national-gallery-of-modern-art",
@@ -1354,7 +1377,8 @@
       "count": 9609,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify"
   },
   {
     "id": "pm-sangrahalaya-teen-murti-",
@@ -1479,7 +1503,8 @@
       "count": 8986,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "national-science-centre",
@@ -1534,7 +1559,8 @@
       "count": 28873,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify, Business Insider India and MomJunction"
   },
   {
     "id": "indira-gandhi-memorial-museum",
@@ -1650,7 +1676,8 @@
       "count": 8474,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Business Insider India"
   },
   {
     "id": "sanskriti-kendra-museums",
@@ -1705,7 +1732,8 @@
       "count": 1081,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify"
   },
   {
     "id": "lt",
@@ -1769,7 +1797,9 @@
       "count": 75290,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Earlier research notes",
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "akshardham-temple",
@@ -2319,7 +2349,8 @@
       "count": 22310,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "durationSource": "Earlier research notes"
   },
   {
     "id": "lodhi-garden",
@@ -2389,7 +2420,8 @@
       "count": 58570,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "garden-of-five-senses",
@@ -2444,7 +2476,8 @@
       "count": 24663,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify"
   },
   {
     "id": "deer-park",
@@ -2493,7 +2526,8 @@
     "photoCredit": null,
     "lat": 28.553,
     "lng": 77.203,
-    "metroUnverified": false
+    "metroUnverified": false,
+    "kidsFriendly": "MomJunction"
   },
   {
     "id": "nehru-park",
@@ -2548,7 +2582,8 @@
       "count": 1777,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify"
   },
   {
     "id": "buddha-jayanti-park",
@@ -2668,7 +2703,8 @@
       "count": 53673,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify, Business Insider India and MomJunction"
   },
   {
     "id": "yamuna-biodiversity-park",
@@ -3316,7 +3352,8 @@
       "count": 47655,
       "source": "Google (via Wanderlog)",
       "checked": "2026-11-27"
-    }
+    },
+    "kidsFriendly": "Holidify and MomJunction"
   },
   {
     "id": "sarojini-nagar-market",
@@ -3807,7 +3844,8 @@
       "Rides include Free Fall, Rapid Racer, Turbo Tunnel and a wave pool; the teen zone has Mega Disco and Mad Bull (₹100 extra).",
       "Enter from Gate 11 of the mall.",
       "Another site lists tickets from ₹799, so check the price before you go."
-    ]
+    ],
+    "kidsFriendly": "Holidify"
   },
   {
     "id": "dilli-haat-janakpuri",
@@ -3960,7 +3998,8 @@
       "checked": "2026-11-27"
     },
     "lat": 28.7252,
-    "lng": 77.1151
+    "lng": 77.1151,
+    "kidsFriendly": "Holidify, Business Insider India and MomJunction"
   },
   {
     "closedDays": [],
@@ -4032,7 +4071,8 @@
     "source": "Delhi Tourism (delhitourism.gov.in) for hours and rides; ticket prices from Plumint (2025)",
     "verifiedNote": "Delhi Tourism gives no ticket prices. Another site lists ₹500 onwards and closing at 6 PM, so prices and hours are unverified. The Delhi Tourism page also gives a Defence Colony address that does not match Kapashera.",
     "lat": 28.5245,
-    "lng": 77.0845
+    "lng": 77.0845,
+    "kidsFriendly": "Holidify and Business Insider India"
   },
   {
     "id": "atlantic-water-world",
@@ -4124,7 +4164,8 @@
     "photoCredit": null,
     "lat": 28.5464,
     "lng": 77.3086,
-    "metroUnverified": false
+    "metroUnverified": false,
+    "kidsFriendly": "Holidify (amusement parks list)"
   },
   {
     "id": "drizzling-land",
@@ -4191,6 +4232,7 @@
     "photoCredit": "Martin Lewison · CC BY-SA 2.0",
     "lat": 28.7265,
     "lng": 77.4695,
-    "metroUnverified": false
+    "metroUnverified": false,
+    "kidsFriendly": "Holidify (amusement parks list)"
   }
 ]
