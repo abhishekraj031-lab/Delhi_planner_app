@@ -212,6 +212,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 
               <CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} />
 
+              {p.rating ? (
               <Card title={tr('Google rating')}>
                 {p.rating ? (
                   <>
@@ -236,6 +237,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   <Txt w="semi" style={{ fontSize: 14, color: colors.secondary, textDecorationLine: 'underline' }}>{tr('See reviews on Google Maps')}</Txt>
                 </Pressable>
               </Card>
+              ) : null}
 
               <Card title={tr('What’s allowed')}>
                 {p.rules.length ? p.rules.map((r) => <Row key={r.label} label={r.label} value={r.value} />) : <NotAvailable size={15} />}
