@@ -11,6 +11,7 @@ export const HI: Record<string, string> = {
   "17th-century Mughal fort and a UNESCO World Heritage Site in Old Delhi.": "पुरानी दिल्ली में 17वीं सदी का मुग़ल क़िला और यूनेस्को विश्व धरोहर स्थल।",
   "1–2 hrs": "1–2 घंटे",
   "3–4 hrs": "3–4 घंटे",
+  "Sunrise and sunset change through the year. Today in Delhi: sunrise about {rise}, sunset about {set}.": "सूर्योदय और सूर्यास्त का समय साल भर बदलता रहता है। आज दिल्ली में: सूर्योदय लगभग {rise}, सूर्यास्त लगभग {set}।",
   "Typical visit: {time}": "आमतौर पर घूमने का समय: {time}",
   "Kid-friendly": "बच्चों के लिए अच्छा",
   "Typical visit time is how long people usually spend here, including walking around. Source: {source}.": "घूमने का आमतौर पर लगने वाला समय यानी लोग यहाँ घूमने में कितना समय बिताते हैं। स्रोत: {source}।",

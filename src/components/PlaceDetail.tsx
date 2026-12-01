@@ -9,12 +9,13 @@ import { photos } from '../data/photos';
 import { DAY_NAMES, FULL_DAY_NAMES, getStatus } from '../lib/status';
 import { formatFee, hasPrice } from '../lib/pricing';
 import { formatAway } from '../lib/distance';
+import { sunTimes, usesSun } from '../lib/sun';
 import { formatChecked, formatCount, googleReviewsUrl } from '../lib/rating';
 import { Button, NotAvailable, Txt, Unverified } from './ui';
 import { PlaceVisual } from './Visual';
 import { CommuteCards } from './CommuteCards';
 import { areaLabel, statusText } from './PlaceCard';
-import { tr } from '../i18n';
+import { clock, tr } from '../i18n';
 import { inFrame, post } from '../lib/bridge';
 import { shareText } from '../lib/wall';
 import { setTopBarColor, topEdgeColor } from '../lib/photo';
@@ -198,6 +199,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                     </View>
                   ) : <NotAvailable size={15} />}
                 </View>
+                {usesSun(p) ? (() => { const sun = sunTimes(today ?? new Date()); return (
+                  <Txt style={{ fontSize: 13, lineHeight: 19, color: colors.sub }}>{tr('Sunrise and sunset change through the year. Today in Delhi: sunrise about {rise}, sunset about {set}.', { rise: clock(sun.rise), set: clock(sun.set) })}</Txt>
+                ); })() : null}
                 {st.note ? <View style={s.note}><Txt style={{ fontSize: 14, color: colors.warn }}>{st.note}</Txt></View> : null}
               </Card>
 
