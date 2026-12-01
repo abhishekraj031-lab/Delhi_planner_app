@@ -51,7 +51,7 @@ function Row({ label, value, unverified }: { label: string; value: string; unver
   return (
     <View style={s.row}>
       <Txt style={[s.body, { flex: 1 }]}>{tr(label)}</Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1 }}>
         {value === 'Not available' ? <NotAvailable size={15} /> : <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1 }]}>{tr(value)}</Txt>}
         {unverified ? <Unverified /> : null}
       </View>
@@ -192,8 +192,8 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 <View style={s.row}>
                   <Txt style={[s.body, { flex: 1 }]}>{tr('Timing')}</Txt>
                   {p.hoursText ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
-                      <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1 }]}>{p.hoursText}</Txt>
+                    <View style={{ flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1 }}>
+                      <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1 }]}>{p.hoursText.replace(/ (AM|PM)/g, '\u00a0$1').replace(/ – /g, '\u00a0–\u2060\u00a0')}</Txt>
                       {p.hoursUnverified ? <Unverified /> : null}
                     </View>
                   ) : <NotAvailable size={15} />}
@@ -303,7 +303,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: 16, padding: 16, gap: 8 },
   cardTitle: { fontSize: 18, color: colors.ink },
   body: { fontSize: 15, lineHeight: 22, color: colors.heading },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, minHeight: 28 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   pill: { minHeight: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: 'center' },
