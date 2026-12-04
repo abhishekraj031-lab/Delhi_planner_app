@@ -308,7 +308,7 @@ function Home() {
       <Animated.View style={{ overflow: 'hidden', opacity: hdr, maxHeight: hdr.interpolate({ inputRange: [0, 1], outputRange: [0, 90] }) }}>
       <View style={s.header}>
         {user ? (
-          <Pressable onPress={() => setShowLocation(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: `${place.title}, ${place.sub}` })} style={{ flex: 1 }}>
+          <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: `${place.title}, ${place.sub}` })} style={{ flex: 1 }}>
             <View style={s.loc}>
               <MapPin size={20} color={colors.primary} />
               <Txt w="bold" numberOfLines={1} style={{ fontSize: 20, flexShrink: 1 }}>{place.title}</Txt>
@@ -319,7 +319,7 @@ function Home() {
         ) : (
           <View style={{ flex: 1 }}>
             <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
-            <Pressable onPress={() => setShowLocation(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: locLabel })} style={s.loc}>
+            <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: locLabel })} style={s.loc}>
               <MapPin size={14} color={colors.sub} />
               <Txt style={{ color: colors.sub, fontSize: 13 }}>{locLabel}</Txt>
             </Pressable>
@@ -394,7 +394,7 @@ function Home() {
         onApply={(x, c) => { setExtra(x); if (c !== category) { setQuery(''); setCategory(c); } setShowFilters(false); }} />
       <NotificationsSheet visible={showNotes} onClose={() => setShowNotes(false)} />
       <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChangeCity={() => { setShowLocation(false); setCityPage(true); }} />
-      <CityPage visible={!cityReady || cityPage} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} />
+      <CityPage visible={!cityReady || cityPage} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} onLocation={() => { setCityPage(false); setShowLocation(true); }} />
     </View>
   );
 }

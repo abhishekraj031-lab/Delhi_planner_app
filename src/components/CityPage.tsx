@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Dome, Search, Trees, X } from 'lucide-react-native';
+import { Check, Dome, MapPin, Search, Trees, X } from 'lucide-react-native';
 import { colors } from '../theme';
 import { CITY_LIST } from '../data/cities';
 import type { City } from '../types';
@@ -15,7 +15,7 @@ const LOOK: Record<City, { Icon: any; sub: string }> = {
 };
 
 /** Full-screen "Select city" page, shown on the first visit and whenever the city is changed. */
-export function CityPage({ visible, current, onPick, onClose }: { visible: boolean; current: City | null; onPick: (c: City) => void; onClose?: () => void }) {
+export function CityPage({ visible, current, onPick, onClose, onLocation }: { visible: boolean; current: City | null; onPick: (c: City) => void; onClose?: () => void; onLocation?: () => void }) {
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const list = useMemo(() => CITY_LIST.filter((c) => !q.trim() || `${c.name} ${c.short} ${LOOK[c.id].sub}`.toLowerCase().includes(q.trim().toLowerCase())), [q]);
@@ -58,6 +58,12 @@ export function CityPage({ visible, current, onPick, onClose }: { visible: boole
       </View>
       {list.length === 0 ? <Txt style={{ color: colors.sub, marginHorizontal: 20 }}>{tr('No city found. More cities are coming soon.')}</Txt> : null}
       <Txt style={{ color: colors.sub, fontSize: 13, marginHorizontal: 20, marginTop: 24 }}>{tr('More cities are coming soon.')}</Txt>
+      {onLocation && current ? (
+        <Pressable onPress={onLocation} accessibilityRole="button" accessibilityLabel={tr('Set area or use current location')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginTop: 24, minHeight: 48 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}><MapPin size={20} color={colors.ink} /></View>
+          <Txt w="semi" style={{ fontSize: 15, color: colors.primaryText }}>{tr('Set area or use current location')}</Txt>
+        </Pressable>
+      ) : null}
     </View>
     </Modal>
   );
