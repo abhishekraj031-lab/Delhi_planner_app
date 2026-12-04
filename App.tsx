@@ -308,13 +308,13 @@ function Home() {
       <Animated.View style={{ overflow: 'hidden', opacity: hdr, maxHeight: hdr.interpolate({ inputRange: [0, 1], outputRange: [0, 90] }) }}>
       <View style={s.header}>
         {user ? (
-          <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: `${place.title}, ${place.sub}` })} style={{ flex: 1 }}>
+          <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: `${cityInfo.short}, ${locLabel}` })} style={{ flex: 1 }}>
             <View style={s.loc}>
               <MapPin size={20} color={colors.primary} />
-              <Txt w="bold" numberOfLines={1} style={{ fontSize: 20, flexShrink: 1 }}>{place.title}</Txt>
+              <Txt w="bold" numberOfLines={1} style={{ fontSize: 20, flexShrink: 1 }}>{tt(cityInfo.short)}</Txt>
               <ChevronDown size={18} color={colors.ink} />
             </View>
-            <Txt numberOfLines={1} style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>{place.sub}</Txt>
+            <Txt numberOfLines={1} style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>{loc?.kind === 'gps' && geoHere ? [geoHere.city, geoHere.address].filter(Boolean).join(', ') : locLabel}</Txt>
           </Pressable>
         ) : (
           <View style={{ flex: 1 }}>
