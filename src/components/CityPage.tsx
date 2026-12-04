@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Modal, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Search, X } from 'lucide-react-native';
+import { Check, Dome, Search, Trees, X } from 'lucide-react-native';
 import { colors } from '../theme';
 import { CITY_LIST } from '../data/cities';
 import type { City } from '../types';
 import { Txt } from './ui';
 import { tr } from '../i18n';
 
-const LOOK: Record<City, { emoji: string; bg: string; sub: string }> = {
-  delhi: { emoji: '🏛️', bg: '#f6c9a8', sub: 'Delhi, Noida, Gurugram' },
-  bengaluru: { emoji: '🏰', bg: '#cdeccd', sub: 'Bengaluru' },
+// Same icon style as the home header: outline icon (lucide), ink, on a soft fill circle.
+const LOOK: Record<City, { Icon: any; sub: string }> = {
+  delhi: { Icon: Dome, sub: 'Delhi, Noida, Gurugram' },
+  bengaluru: { Icon: Trees, sub: 'Bengaluru' },
 };
 
 /** Full-screen "Select city" page, shown on the first visit and whenever the city is changed. */
@@ -20,7 +21,8 @@ export function CityPage({ visible, current, onPick, onClose }: { visible: boole
   const list = useMemo(() => CITY_LIST.filter((c) => !q.trim() || `${c.name} ${c.short} ${LOOK[c.id].sub}`.toLowerCase().includes(q.trim().toLowerCase())), [q]);
   if (!visible) return null;
   return (
-    <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: colors.white, paddingTop: insets.top + 12 }}>
+    <Modal visible animationType="slide" presentationStyle="fullScreen" onRequestClose={() => { if (onClose && current) onClose(); }}>
+    <View accessibilityViewIsModal style={{ flex: 1, backgroundColor: colors.white, paddingTop: insets.top + 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, minHeight: 44 }}>
         <Txt w="bold" style={{ fontSize: 24, flex: 1 }}>{tr('Select city')}</Txt>
         {onClose && current ? (
@@ -40,8 +42,10 @@ export function CityPage({ visible, current, onPick, onClose }: { visible: boole
           return (
             <Pressable key={c.id} onPress={() => onPick(c.id)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={tr(c.short)}
               style={({ pressed }) => ({ width: '47%', borderRadius: 18, borderWidth: on ? 2 : 1, borderColor: on ? colors.primary : '#E3E3E3', overflow: 'hidden', opacity: pressed ? 0.85 : 1 })}>
-              <View style={{ height: 96, backgroundColor: look.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Txt style={{ fontSize: 48 }}>{look.emoji}</Txt>
+              <View style={{ height: 96, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}>
+                  <look.Icon size={30} color={colors.ink} />
+                </View>
                 {on ? <View style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}><Check size={15} color={colors.white} /></View> : null}
               </View>
               <View style={{ padding: 12, gap: 2 }}>
@@ -55,5 +59,6 @@ export function CityPage({ visible, current, onPick, onClose }: { visible: boole
       {list.length === 0 ? <Txt style={{ color: colors.sub, marginHorizontal: 20 }}>{tr('No city found. More cities are coming soon.')}</Txt> : null}
       <Txt style={{ color: colors.sub, fontSize: 13, marginHorizontal: 20, marginTop: 24 }}>{tr('More cities are coming soon.')}</Txt>
     </View>
+    </Modal>
   );
 }
