@@ -31,12 +31,17 @@ export function estimateCab(straightKm: number | null): CabEstimate | null {
 
 /** Delhi only. Bengaluru has no booking link in the app. */
 export const IXIGO_METRO_URL = 'https://www.ixigo.com/book-metro-ticket/?cCode=std%3A011&source=Delhi+Explorer';
-export type CabApp = { id: 'uber' | 'ola' | 'rapido'; name: string; url: (p: Place, from?: Coords | null) => string; note: string };
+export type CabApp = { id: 'uber' | 'ola' | 'rapido'; name: string; url: (p: Place, from?: Coords | null) => string; appUrl?: (p: Place, from?: Coords | null) => string; note: string };
 export const CAB_APPS: CabApp[] = [
   { id: 'uber', name: 'Uber', note: 'Pickup: your location. Drop is filled in.',
     url: (p, from) => {
       const pickup = from ? `pickup[latitude]=${from.lat}&pickup[longitude]=${from.lng}&pickup[nickname]=${encodeURIComponent('Your location')}` : 'pickup=my_location';
       return `https://m.uber.com/ul/?action=setPickup&${pickup}&dropoff[latitude]=${p.lat}&dropoff[longitude]=${p.lng}&dropoff[nickname]=${encodeURIComponent(p.name)}`;
+    },
+    // Straight into the Uber app on a phone: the web link only forwards to a "get the app" page, which cannot be shown inside a frame.
+    appUrl: (p, from) => {
+      const pickup = from ? `pickup[latitude]=${from.lat}&pickup[longitude]=${from.lng}&pickup[nickname]=${encodeURIComponent('Your location')}` : 'pickup=my_location';
+      return `uber://?action=setPickup&${pickup}&dropoff[latitude]=${p.lat}&dropoff[longitude]=${p.lng}&dropoff[nickname]=${encodeURIComponent(p.name)}`;
     } },
   { id: 'ola', name: 'Ola', note: 'Pickup: your location. Drop is filled in.',
     url: (p, from) => `https://book.olacabs.com/?${from ? `lat=${from.lat}&lng=${from.lng}&` : ''}drop_lat=${p.lat}&drop_lng=${p.lng}` },

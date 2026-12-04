@@ -12,6 +12,16 @@ import { tr } from '../i18n';
 
 const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
 
+/** On a phone, try the cab app itself first; fall back to the website. */
+function openApp(a: CabApp, p: Place, from: Coords | null, url: string) {
+  if (Platform.OS !== 'web' && a.appUrl) {
+    const deep = a.appUrl(p, from);
+    Linking.openURL(deep).catch(() => open(url));
+    return;
+  }
+  open(url);
+}
+
 function Cta({ label, onPress, hint, url }: { label: string; onPress: () => void; hint: string; url?: string }) {
   const ref = useExtLink(url);
   return (
@@ -25,7 +35,7 @@ function AppRow({ app: a, place: p, from }: { app: CabApp; place: Place; from: C
   const url = a.url(p, from);
   const ref = useExtLink(url);
   return (
-    <Pressable ref={ref} onPress={() => open(url)} accessibilityRole="link" accessibilityLabel={tr('Check price and book on {app}', { app: a.name })} accessibilityHint={tr(a.note)}
+    <Pressable ref={ref} onPress={() => openApp(a, p, from, url)} accessibilityRole="link" accessibilityLabel={tr('Check price and book on {app}', { app: a.name })} accessibilityHint={tr(a.note)}
       style={({ pressed }) => [s.app, { opacity: pressed ? 0.7 : 1 }]}>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt w="semi" style={{ fontSize: 16 }}>{a.name}</Txt>
