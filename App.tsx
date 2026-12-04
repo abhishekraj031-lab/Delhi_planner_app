@@ -30,6 +30,7 @@ import { distanceKm } from './src/lib/distance';
 import { Bell, ChevronDown, Church, CircleUser, Dome, FerrisWheel, Landmark, Lighthouse, Heart, MapPin, Search, ShoppingBag, SlidersHorizontal, Ticket, Trees, X } from 'lucide-react-native';
 import type { Category, City, Place } from './src/types';
 import { CITIES, cityOf } from './src/data/cities';
+import { CityPage } from './src/components/CityPage';
 import { colors, font, fontFor } from './src/theme';
 import { loadPlaces } from './src/data/repository';
 import { categoriesWithPlaces, visiblePlaces } from './src/lib/places';
@@ -77,6 +78,10 @@ function Home() {
   const { lang, setLang, t: tt } = useLang();
   const [allPlaces, setPlaces] = useState<Place[]>([]);
   const [city, setCityState] = useState<City>('delhi');
+  // The Select city page covers the app until a city is chosen, and opens again from the location sheet.
+  const [cityReady, setCityReady] = useState(false);
+  const [cityPage, setCityPage] = useState(false);
+  const [cityChosen, setCityChosen] = useState(false);
   const cityInfo = CITIES[city];
   const placesEn = useMemo(() => allPlaces.filter((p) => cityOf(p) === city), [allPlaces, city]);
   const places = useMemo(() => (lang === 'hi' ? placesEn.map(localizePlace) : placesEn), [placesEn, lang]);
@@ -149,7 +154,7 @@ function Home() {
 
   useEffect(() => {
     loadPlaces().then(setPlaces);
-    loadJSON<City | null>(KEYS.city, null).then((c) => { if (c === 'delhi' || c === 'bengaluru') setCityState(c); });
+    loadJSON<City | null>(KEYS.city, null).then((c) => { if (c === 'delhi' || c === 'bengaluru') { setCityState(c); setCityChosen(true); } else setCityPage(true); setCityReady(true); });
     loadJSON<string[]>(KEYS.saved, []).then((ids) => setSaved(new Set(ids)));
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
@@ -313,14 +318,7 @@ function Home() {
           </Pressable>
         ) : (
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
-              <Pressable onPress={() => setCity(city === 'delhi' ? 'bengaluru' : 'delhi')} hitSlop={8} accessibilityRole="button" accessibilityLabel={tt('City: {name}. Tap to switch', { name: tt(cityInfo.name) })}
-                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, height: 26, paddingLeft: 10, paddingRight: 6, borderRadius: 13, backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 })}>
-                <Txt w="semi" style={{ fontSize: 12, color: colors.ink }}>{tt(cityInfo.short)}</Txt>
-                <ChevronDown size={14} color={colors.ink} />
-              </Pressable>
-            </View>
+            <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
             <Pressable onPress={() => setShowLocation(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: locLabel })} style={s.loc}>
               <MapPin size={14} color={colors.sub} />
               <Txt style={{ color: colors.sub, fontSize: 13 }}>{locLabel}</Txt>
@@ -395,7 +393,8 @@ function Home() {
         countFor={(x, c) => visiblePlaces(places, { category: c, query, savedOnly: false, day: whenInfo(x.when, x.pick, now.getDay()).day, extra: x, now }, saved, loc).length}
         onApply={(x, c) => { setExtra(x); if (c !== category) { setQuery(''); setCategory(c); } setShowFilters(false); }} />
       <NotificationsSheet visible={showNotes} onClose={() => setShowNotes(false)} />
-      <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChooseCity={(c) => { setCity(c); }} />
+      <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChangeCity={() => { setShowLocation(false); setCityPage(true); }} />
+      <CityPage visible={!cityReady || cityPage} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} />
     </View>
   );
 }

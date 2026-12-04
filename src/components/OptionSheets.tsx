@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { CITIES, CITY_LIST } from '../data/cities';
+import { CITIES } from '../data/cities';
 import { colors } from '../theme';
 import type { LocationState } from '../hooks/useLocation';
 import type { Category, City, UserLocation } from '../types';
@@ -80,15 +80,16 @@ export function FilterSheet(p: FilterProps) {
   );
 }
 
-type LocProps = { visible: boolean; onClose: () => void; loc: UserLocation | null; state: LocationState; onUseCurrent: () => void; onChooseArea: (label: string) => void; city: City; onChooseCity: (c: City) => void };
+type LocProps = { visible: boolean; onClose: () => void; loc: UserLocation | null; state: LocationState; onUseCurrent: () => void; onChooseArea: (label: string) => void; city: City; onChangeCity: () => void };
 export function LocationSheet(p: LocProps) {
   return (
     <Sheet visible={p.visible} onClose={p.onClose} label={tr('Choose location')}>
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 16 }}>{tr('City')}</Txt>
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {CITY_LIST.map((c) => <Chip key={c.id} label={tr(c.short)} on={p.city === c.id} onPress={() => p.onChooseCity(c.id)} />)}
-        </View>
+        <Pressable onPress={p.onChangeCity} accessibilityRole="button" accessibilityLabel={tr('Change city')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E3E3E3' }}>
+          <Txt w="semi" style={{ fontSize: 15 }}>{tr(CITIES[p.city].short)}</Txt>
+          <Txt w="semi" style={{ fontSize: 14, color: colors.primary }}>{tr('Change')}</Txt>
+        </Pressable>
       </View>
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 16 }}>{tr('Your location')}</Txt>
