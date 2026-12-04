@@ -1,15 +1,15 @@
 import type { Place } from '../types';
 
 /** Delhi. Sunrise and sunset move through the year, so places that open "sunrise to sunset" need real times. */
-const LAT = 28.6139;
-const LNG = 77.209;
+const SUN_SPOT: Record<string, { lat: number; lng: number }> = { delhi: { lat: 28.6139, lng: 77.209 }, bengaluru: { lat: 12.9716, lng: 77.5946 } };
 const TZ = 5.5; // IST
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
 const norm = (x: number, m: number) => ((x % m) + m) % m;
 
-function event(date: Date, rising: boolean): number {
+function event(date: Date, rising: boolean, city: string): number {
+  const LAT = SUN_SPOT[city].lat; const LNG = SUN_SPOT[city].lng;
   const start = new Date(date.getFullYear(), 0, 0);
   const N = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) / 86400000);
   const lngHour = LNG / 15;
@@ -28,7 +28,7 @@ function event(date: Date, rising: boolean): number {
 }
 
 /** Sunrise and sunset in Delhi on the given day, as minutes after midnight (within a couple of minutes). */
-export const sunTimes = (date: Date): { rise: number; set: number } => ({ rise: event(date, true), set: event(date, false) });
+export const sunTimes = (date: Date, city: 'delhi' | 'bengaluru' = 'delhi'): { rise: number; set: number } => ({ rise: event(date, true, city), set: event(date, false, city) });
 
 /** True when the opening text depends on sunrise or sunset. */
 export const usesSun = (p: Pick<Place, 'hoursText'>): boolean => !!p.hoursText && /sunrise|sunset/i.test(p.hoursText);
@@ -39,6 +39,6 @@ export function withSunHours(p: Place, date: Date): Place {
   const opensAtSunrise = /^sunrise\b/i.test(p.hoursText);
   const closesAtSunset = /[–-]\s*sunset$/i.test(p.hoursText);
   if (!opensAtSunrise && !closesAtSunset) return p;
-  const { rise, set } = sunTimes(date);
+  const { rise, set } = sunTimes(date, p.city ?? 'delhi');
   return { ...p, hours: [opensAtSunrise ? rise : p.hours[0], closesAtSunset ? set : p.hours[1]] };
 }

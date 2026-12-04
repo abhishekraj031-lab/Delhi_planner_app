@@ -7,8 +7,12 @@ export type Price = { i: number | null; f: number | null };
 export type Ticket = { label: string; value: string; unverified: boolean };
 export type Rule = { label: string; value: string };
 
+export type City = 'delhi' | 'bengaluru';
+
 export type Place = {
   id: string; name: string; area: string;
+  /** Which city the place is in. Missing means Delhi-NCR. */
+  city?: City;
   /** English name and area, kept when the place is shown in another language so search and labels still work. */
   nameEn?: string; areaEn?: string; category: Category; emoji: string; color: string;
   /** Weekly closed days (0 = Sunday). null means opening days are not known. */

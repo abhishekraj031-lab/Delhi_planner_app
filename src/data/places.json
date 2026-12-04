@@ -4234,5 +4234,800 @@
     "lng": 77.4695,
     "metroUnverified": false,
     "kidsFriendly": "Holidify (amusement parks list)"
+  },
+  {
+    "id": "lalbagh-botanical-garden",
+    "city": "bengaluru",
+    "name": "Lalbagh Botanical Garden",
+    "area": "Basavanagudi",
+    "category": "Gardens & Parks",
+    "emoji": "🌳",
+    "color": "#cdeccd",
+    "closedDays": [],
+    "hours": [
+      360,
+      1140
+    ],
+    "hoursText": "6:00 AM – 7:00 PM",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": 30,
+        "f": null
+      },
+      "weekend": {
+        "i": 30,
+        "f": null
+      },
+      "unverified": true
+    },
+    "tickets": [
+      {
+        "label": "Adults (Indian)",
+        "value": "₹30",
+        "unverified": true
+      },
+      {
+        "label": "Children 6–12",
+        "value": "Not available",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "Lalbagh",
+    "duration": "2–3 hrs",
+    "description": "18th-century botanical garden with a glass house, a lake and a big rock, and flower shows twice a year.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official) for hours; fee from news and travel sites",
+    "verifiedNote": "Sites list the adult fee as ₹25, ₹30 or ₹50. Karnataka Tourism says early morning and evening entry is free for walkers. Fee not confirmed by an official page.",
+    "photoCredit": null,
+    "lat": 12.9507,
+    "lng": 77.5848,
+    "metroUnverified": true,
+    "durationSource": "Travel sites (NativePlanet, Holidify)"
+  },
+  {
+    "id": "cubbon-park",
+    "city": "bengaluru",
+    "name": "Cubbon Park",
+    "area": "Sampangi Rama Nagar",
+    "category": "Gardens & Parks",
+    "emoji": "🌳",
+    "color": "#cdeccd",
+    "closedDays": [
+      1
+    ],
+    "hours": [
+      360,
+      1080
+    ],
+    "hoursText": "6:00 AM – 6:00 PM",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {
+      "2": "Closed on the 2nd Tuesday of the month, per several sites"
+    },
+    "metro": "Cubbon Park",
+    "duration": "1–2 hrs",
+    "description": "300-acre central park with old trees, a library, a bandstand and a toy train, next to the museums and the High Court.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official); travel sites",
+    "verifiedNote": "Most sites say 6 AM–6 PM and closed Mondays. One Karnataka Tourism line says 10 AM–5:30 PM for the museum blocks. Second-Tuesday closure is not on every site.",
+    "photoCredit": null,
+    "lat": 12.9763,
+    "lng": 77.5929,
+    "metroUnverified": false,
+    "durationSource": "Holidify"
+  },
+  {
+    "id": "bangalore-palace",
+    "city": "bengaluru",
+    "name": "Bangalore Palace",
+    "area": "Vasanth Nagar",
+    "category": "Monuments",
+    "emoji": "🏰",
+    "color": "#f6c9a8",
+    "closedDays": [],
+    "hours": [
+      600,
+      1050
+    ],
+    "hoursText": "10:00 AM – 5:30 PM",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": 240,
+        "f": 460
+      },
+      "weekend": {
+        "i": 240,
+        "f": 460
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Indian",
+        "value": "₹240",
+        "unverified": false
+      },
+      {
+        "label": "Foreign visitors",
+        "value": "₹460",
+        "unverified": false
+      },
+      {
+        "label": "Mobile camera",
+        "value": "₹285",
+        "unverified": true
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": null,
+    "duration": "2–3 hrs",
+    "description": "Tudor-style royal palace built in the 1880s, with carved wood interiors, paintings and a large courtyard.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official)",
+    "verifiedNote": "Official page lists ₹240 for Indians; other sites list ₹210–₹260. Entry may close on days with private events.",
+    "photoCredit": null,
+    "lat": 12.9988,
+    "lng": 77.5921,
+    "metroUnverified": false,
+    "durationSource": "Karnataka Tourism (official)"
+  },
+  {
+    "id": "tipu-sultan-summer-palace",
+    "city": "bengaluru",
+    "name": "Tipu Sultan’s Summer Palace",
+    "area": "KR Market, Chamrajpet",
+    "category": "Monuments",
+    "emoji": "🏰",
+    "color": "#f6c9a8",
+    "closedDays": [],
+    "hours": [
+      600,
+      1080
+    ],
+    "hoursText": "Mon–Sat 10:00 AM – 6:00 PM; Sun 8:30 AM – 5:00 PM",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 15,
+        "f": 200
+      },
+      "weekend": {
+        "i": 15,
+        "f": 200
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Indian",
+        "value": "₹15",
+        "unverified": true
+      },
+      {
+        "label": "Foreign visitors",
+        "value": "₹200",
+        "unverified": true
+      },
+      {
+        "label": "Children under 15",
+        "value": "Free",
+        "unverified": true
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {
+      "0": "Sunday hours are 8:30 AM – 5:00 PM"
+    },
+    "metro": "Krishna Rajendra Market",
+    "duration": "1–2 hrs",
+    "description": "Wooden summer palace of Tipu Sultan inside the old Bangalore Fort, run by the Archaeological Survey of India.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Incredible India (hours); travel sites (fee)",
+    "verifiedNote": "Hours: Incredible India says 10–6 Mon–Sat and 8:30–5 Sun; other sites say 8:30–5:30 daily. Fee: ₹15 on most sites, ₹20 or ₹5 on others.",
+    "photoCredit": null,
+    "lat": 12.9594,
+    "lng": 77.5738,
+    "metroUnverified": true,
+    "durationSource": "Holidify, MakeMyTrip"
+  },
+  {
+    "id": "iskcon-temple-bengaluru",
+    "city": "bengaluru",
+    "name": "ISKCON Temple (Hare Krishna Hill)",
+    "area": "Rajajinagar",
+    "category": "Religious & spiritual",
+    "emoji": "🪷",
+    "color": "#d9e4ff",
+    "closedDays": [],
+    "hours": [
+      270,
+      1200
+    ],
+    "hoursText": "4:30–5:20 AM, 7:15 AM – 1:15 PM, 4:15 – 8:00 PM (weekends and holidays: 7:15 AM – 8:00 PM)",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Dress",
+        "value": "Modest dress advised"
+      },
+      {
+        "label": "Footwear",
+        "value": "Leave at the stand (small fee)"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": null,
+    "duration": null,
+    "description": "Large Radha Krishna temple complex on a hill, with six shrines.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Temple website (official)",
+    "verifiedNote": "Official timings. Parking and footwear stand have small charges.",
+    "photoCredit": null,
+    "lat": 13.0098,
+    "lng": 77.5511,
+    "metroUnverified": false
+  },
+  {
+    "id": "bull-temple-bengaluru",
+    "city": "bengaluru",
+    "name": "Bull Temple (Dodda Basavana Gudi)",
+    "area": "Basavanagudi",
+    "category": "Religious & spiritual",
+    "emoji": "🪷",
+    "color": "#d9e4ff",
+    "closedDays": [],
+    "hours": [
+      360,
+      1200
+    ],
+    "hoursText": "6:00 AM – 8:00 PM",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Dress",
+        "value": "Modest dress advised"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "South End Circle",
+    "duration": "30 min",
+    "description": "16th-century temple with a huge granite Nandi bull, next to Bugle Rock Park.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official); travel sites",
+    "verifiedNote": "Karnataka Tourism says 6 AM–8 PM daily. Other sites list a midday break (about 12–5:30 PM).",
+    "photoCredit": null,
+    "lat": 12.943,
+    "lng": 77.5681,
+    "metroUnverified": true,
+    "durationSource": "ChalBanjare"
+  },
+  {
+    "id": "gavi-gangadhareshwara-temple",
+    "city": "bengaluru",
+    "name": "Gavi Gangadhareshwara Temple",
+    "area": "Gavipuram",
+    "category": "Religious & spiritual",
+    "emoji": "🪷",
+    "color": "#d9e4ff",
+    "closedDays": null,
+    "hours": null,
+    "hoursText": null,
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Dress",
+        "value": "Traditional or modest dress"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "National College",
+    "duration": "45 min",
+    "description": "Rock-cut cave temple to Shiva, rebuilt by Kempe Gowda. On Makar Sankranti the sun lines up with the lingam.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Travel sites",
+    "verifiedNote": "Timings differ widely across sites (morning 6–7 AM to 11–12:30, evening 4–5:30 PM to 8–8:30 PM), so hours are not shown. Metro: sites name National College or South End Circle.",
+    "photoCredit": null,
+    "lat": 12.9436,
+    "lng": 77.5645,
+    "metroUnverified": true,
+    "durationSource": "ChalBanjare"
+  },
+  {
+    "id": "st-marys-basilica",
+    "city": "bengaluru",
+    "name": "St Mary’s Basilica",
+    "area": "Shivajinagar",
+    "category": "Religious & spiritual",
+    "emoji": "🪷",
+    "color": "#d9e4ff",
+    "closedDays": [],
+    "hours": [
+      360,
+      1200
+    ],
+    "hoursText": "6:00 AM – 8:00 PM",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Dress",
+        "value": "Modest dress advised"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "Cubbon Park",
+    "duration": "1 hr",
+    "description": "Gothic-style basilica from the 1800s, the oldest church in the city, known for the feast in September.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official) for the metro; travel sites",
+    "verifiedNote": "Closing time is listed as 8 PM on most sites and 9 PM on a few. Karnataka Tourism says Cubbon Park is the closest metro (1.5 km); another site says MG Road.",
+    "photoCredit": null,
+    "lat": 12.9836,
+    "lng": 77.6044,
+    "metroUnverified": true,
+    "durationSource": "Thrillophilia"
+  },
+  {
+    "id": "ulsoor-lake",
+    "city": "bengaluru",
+    "name": "Ulsoor Lake (Halasuru Lake)",
+    "area": "Halasuru",
+    "category": "Gardens & Parks",
+    "emoji": "🌳",
+    "color": "#cdeccd",
+    "closedDays": [
+      3
+    ],
+    "hours": [
+      360,
+      1200
+    ],
+    "hoursText": "6:00 AM – 8:00 PM",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Boating",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "Halasuru",
+    "duration": "1–2 hrs",
+    "description": "Large central lake with a walking track, small islands and a boat club.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Travel sites",
+    "verifiedNote": "Several sites say closed Wednesdays; one guide lists 5–10 AM and 4–7 PM daily. Boating fee differs (₹35, ₹50, ₹120) so it is not shown. Metro: Halasuru or Trinity.",
+    "photoCredit": null,
+    "lat": 12.9826,
+    "lng": 77.6209,
+    "metroUnverified": true,
+    "durationSource": "Holidify"
+  },
+  {
+    "id": "visvesvaraya-museum",
+    "city": "bengaluru",
+    "name": "Visvesvaraya Industrial & Technological Museum",
+    "area": "Cubbon Park, Kasturba Road",
+    "category": "Museums",
+    "emoji": "🚂",
+    "color": "#e8d9ff",
+    "closedDays": [],
+    "hours": [
+      570,
+      1080
+    ],
+    "hoursText": "9:30 AM – 6:00 PM",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": 100,
+        "f": 100
+      },
+      "weekend": {
+        "i": 100,
+        "f": 100
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Everyone above 5 years",
+        "value": "₹100",
+        "unverified": false
+      },
+      {
+        "label": "Under 5",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "Dr. B.R. Ambedkar Station (Vidhana Soudha)",
+    "duration": "2–3 hrs",
+    "description": "Hands-on science museum with galleries on engines, electricity, space and a dinosaur hall.",
+    "bookUrl": "https://www.vismuseum.gov.in/tickets",
+    "bookable": true,
+    "source": "Museum website (official)",
+    "verifiedNote": "Official ticket page. Some shows cost extra. Metro station name is from a travel site.",
+    "photoCredit": null,
+    "lat": 12.9751,
+    "lng": 77.5964,
+    "metroUnverified": true,
+    "durationSource": "Travel sites (Thrillophilia, Bangaloretourism)",
+    "kidsFriendly": "Holidify"
+  },
+  {
+    "id": "jawaharlal-nehru-planetarium",
+    "city": "bengaluru",
+    "name": "Jawaharlal Nehru Planetarium",
+    "area": "High Grounds",
+    "category": "Museums",
+    "emoji": "🚂",
+    "color": "#e8d9ff",
+    "closedDays": [
+      1
+    ],
+    "hours": [
+      600,
+      1050
+    ],
+    "hoursText": "10:00 AM – 5:30 PM",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": null,
+        "f": null
+      },
+      "weekend": {
+        "i": null,
+        "f": null
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Sky Theatre show",
+        "value": "Not available",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {
+      "2": "Closed on the 2nd Tuesday of the month"
+    },
+    "metro": "Cubbon Park",
+    "duration": "1–2 hrs",
+    "description": "Sky theatre shows on astronomy, in English and Kannada, with a small science park outside.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official) for hours",
+    "verifiedNote": "Show ticket prices vary across sites (₹35 to ₹75), so no price is shown. Children under 3 are not allowed in the Sky Theatre.",
+    "photoCredit": null,
+    "lat": 12.9845,
+    "lng": 77.5879,
+    "metroUnverified": true,
+    "durationSource": "Karnataka.com",
+    "kidsFriendly": "Holidify"
+  },
+  {
+    "id": "freedom-park",
+    "city": "bengaluru",
+    "name": "Freedom Park",
+    "area": "Gandhi Nagar",
+    "category": "Gardens & Parks",
+    "emoji": "🌳",
+    "color": "#cdeccd",
+    "closedDays": [],
+    "hours": [
+      300,
+      1200
+    ],
+    "hoursText": "5:00 – 8:30 AM and 4:00 – 8:00 PM",
+    "hoursUnverified": false,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": null,
+    "duration": "1 hr",
+    "description": "Former central jail turned into a park and museum, with an open-air amphitheatre.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Karnataka Tourism (official)",
+    "verifiedNote": "Official timings and free entry. Some sites show a continuous 5 AM–8 PM window.",
+    "photoCredit": null,
+    "lat": 12.9776,
+    "lng": 77.5778,
+    "metroUnverified": false,
+    "durationSource": "Trawell"
+  },
+  {
+    "id": "commercial-street",
+    "city": "bengaluru",
+    "name": "Commercial Street",
+    "area": "Tasker Town, Shivajinagar",
+    "category": "Markets & Food",
+    "emoji": "🛍️",
+    "color": "#ffe0b0",
+    "closedDays": [],
+    "hours": [
+      630,
+      1260
+    ],
+    "hoursText": "About 10:30 AM – 9:00 PM (varies by shop)",
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "MG Road",
+    "duration": null,
+    "description": "Busy shopping lane for clothes, fabrics, jewellery and shoes.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "Travel sites",
+    "verifiedNote": "Shop timings vary (10 AM–9:30 PM). One site says closed Mondays, others say open every day. Several sites name MG Road metro.",
+    "photoCredit": null,
+    "lat": 12.9822,
+    "lng": 77.6083,
+    "metroUnverified": true
+  },
+  {
+    "id": "vv-puram-food-street",
+    "city": "bengaluru",
+    "name": "VV Puram Food Street",
+    "area": "Basavanagudi",
+    "category": "Markets & Food",
+    "emoji": "🛍️",
+    "color": "#ffe0b0",
+    "closedDays": null,
+    "hours": null,
+    "hoursText": null,
+    "hoursUnverified": true,
+    "price": {
+      "weekday": {
+        "i": 0,
+        "f": 0
+      },
+      "weekend": {
+        "i": 0,
+        "f": 0
+      },
+      "unverified": false
+    },
+    "tickets": [
+      {
+        "label": "Entry",
+        "value": "Free",
+        "unverified": false
+      }
+    ],
+    "rules": [
+      {
+        "label": "Rules",
+        "value": "Not available"
+      }
+    ],
+    "partialNote": null,
+    "partialNoteByDay": {},
+    "metro": "National College",
+    "duration": null,
+    "description": "Vegetarian street food lane known as Thindi Beedi, busy in the evenings.",
+    "bookUrl": null,
+    "bookable": false,
+    "source": "YoMetro travel guide (not official)",
+    "verifiedNote": "Opening hours are not listed on any source found, so they are not shown. Metro distance from YoMetro (about 0.5 km).",
+    "photoCredit": null,
+    "lat": 12.9462,
+    "lng": 77.5736,
+    "metroUnverified": false
   }
 ]

@@ -14,9 +14,10 @@ import { formatChecked, formatCount, googleReviewsUrl } from '../lib/rating';
 import { Button, NotAvailable, Txt, Unverified } from './ui';
 import { PlaceVisual } from './Visual';
 import { CommuteCards } from './CommuteCards';
+import { CITIES } from '../data/cities';
 import { areaLabel, statusText } from './PlaceCard';
 import { clock, tr } from '../i18n';
-import { inFrame, post } from '../lib/bridge';
+import { inFrame, post, useBarOverlay } from '../lib/bridge';
 import { shareText } from '../lib/wall';
 import { setTopBarColor, topEdgeColor } from '../lib/photo';
 import { ShareSheet } from './ShareSheet';
@@ -71,9 +72,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   const scroller = useRef<any>(null);
   // Every place opens at the top; the person scrolls down themselves.
   // Preview only: let the photo run under the phone's status bar, with no white strip above it.
+  useBarOverlay(!!place, '#ffffff');
   useEffect(() => {
     if (!place) return;
-    post({ dx: 'bar', bg: 'transparent', fg: '#ffffff' });
     // On the live website the browser's top bar takes the photo's top-edge colour, so there is no white strip.
     let live = true;
     const t = setTimeout(() => {
@@ -83,7 +84,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
         if (uri) topEdgeColor(uri).then((c) => { if (live && c) setTopBarColor(c); });
       } catch { /* cosmetic only */ }
     }, 450);
-    return () => { live = false; clearTimeout(t); setTopBarColor(null); post({ dx: 'bar', bg: '#ffffff', fg: '#111216' }); };
+    return () => { live = false; clearTimeout(t); setTopBarColor(null); };
   }, [!!place]);
   useEffect(() => { setPage(0); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
   const p = place;
@@ -199,8 +200,8 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                     </View>
                   ) : <NotAvailable size={15} />}
                 </View>
-                {usesSun(p) ? (() => { const sun = sunTimes(today ?? new Date()); return (
-                  <Txt style={{ fontSize: 13, lineHeight: 19, color: colors.sub }}>{tr('Sunrise and sunset change through the year. Today in Delhi: sunrise about {rise}, sunset about {set}.', { rise: clock(sun.rise), set: clock(sun.set) })}</Txt>
+                {usesSun(p) ? (() => { const sun = sunTimes(today ?? new Date(), p.city ?? 'delhi'); return (
+                  <Txt style={{ fontSize: 13, lineHeight: 19, color: colors.sub }}>{tr('Sunrise and sunset change through the year. Today in {city}: sunrise about {rise}, sunset about {set}.', { city: tr(CITIES[p.city ?? 'delhi'].name), rise: clock(sun.rise), set: clock(sun.set) })}</Txt>
                 ); })() : null}
                 {st.note ? <View style={s.note}><Txt style={{ fontSize: 14, color: colors.warn }}>{st.note}</Txt></View> : null}
               </Card>

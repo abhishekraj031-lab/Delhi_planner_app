@@ -6,4 +6,4 @@ export async function loadJSON<T>(key: string, fallback: T): Promise<T> {
 export async function saveJSON(key: string, value: unknown): Promise<void> {
   try { await AsyncStorage.setItem(key, JSON.stringify(value)); } catch { /* best-effort */ }
 }
-export const KEYS = { saved: 'saved-places-v1', area: 'chosen-area-v1' };
+export const KEYS = { saved: 'saved-places-v1', area: 'chosen-area-v1', city: 'chosen-city-v1' };

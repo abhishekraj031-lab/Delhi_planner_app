@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { AREAS } from '../data/areas';
+import { CITIES, CITY_LIST } from '../data/cities';
 import { colors } from '../theme';
 import type { LocationState } from '../hooks/useLocation';
-import type { Category, UserLocation } from '../types';
+import type { Category, City, UserLocation } from '../types';
 import { Button, Chip, Txt } from './ui';
 import { Sheet } from './Sheet';
 import { BUDGETS, DAYS_FOR, Extra, NO_EXTRA, OPEN_TILL, OPENS_BY, WHEN_OPTIONS, WHERES } from '../lib/filters';
@@ -80,10 +80,16 @@ export function FilterSheet(p: FilterProps) {
   );
 }
 
-type LocProps = { visible: boolean; onClose: () => void; loc: UserLocation | null; state: LocationState; onUseCurrent: () => void; onChooseArea: (label: string) => void };
+type LocProps = { visible: boolean; onClose: () => void; loc: UserLocation | null; state: LocationState; onUseCurrent: () => void; onChooseArea: (label: string) => void; city: City; onChooseCity: (c: City) => void };
 export function LocationSheet(p: LocProps) {
   return (
     <Sheet visible={p.visible} onClose={p.onClose} label={tr('Choose location')}>
+      <View style={{ gap: 8 }}>
+        <Txt w="bold" style={{ fontSize: 16 }}>{tr('City')}</Txt>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {CITY_LIST.map((c) => <Chip key={c.id} label={tr(c.short)} on={p.city === c.id} onPress={() => p.onChooseCity(c.id)} />)}
+        </View>
+      </View>
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 16 }}>{tr('Your location')}</Txt>
         <View style={{ flexDirection: 'row' }}><Button label={tr('Use my current location')} onPress={() => { p.onClose(); p.onUseCurrent(); }} /></View>
@@ -92,7 +98,7 @@ export function LocationSheet(p: LocProps) {
       <View style={{ gap: 8 }}>
         <Txt w="bold" style={{ fontSize: 16 }}>{tr('Or pick an area')}</Txt>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          {AREAS.map((a) => <Chip key={a.label} label={tr(a.label)} on={p.loc?.label === a.label} onPress={() => { p.onChooseArea(a.label); p.onClose(); }} />)}
+          {CITIES[p.city].areas.map((a) => <Chip key={a.label} label={tr(a.label)} on={p.loc?.label === a.label} onPress={() => { p.onChooseArea(a.label); p.onClose(); }} />)}
         </View>
       </View>
       <Txt style={{ color: colors.sub, fontSize: 12 }}>{tr('Your location stays on your phone and is only used to sort places. Distances are straight-line, not travel time.')}</Txt>

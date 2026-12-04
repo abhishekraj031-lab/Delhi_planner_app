@@ -8,9 +8,11 @@ import { tr } from '../i18n';
 import { formatAway, distanceKm } from '../lib/distance';
 import { formatFee } from '../lib/pricing';
 import { CatIcon } from './CatIcon';
-import { answerQuery, SUGGESTIONS, VoiceAnswer } from '../lib/voiceSearch';
+import { answerQuery, VoiceAnswer } from '../lib/voiceSearch';
+import { CITIES } from '../data/cities';
+import type { City } from '../types';
 import { autoListen, micPermission, requestMic, startListening, speak, stopSpeaking, MicState } from '../lib/speech';
-import { onBridge, post, useBridgeCaps } from '../lib/bridge';
+import { onBridge, post, useBarOverlay, useBridgeCaps } from '../lib/bridge';
 import { statusText } from './PlaceCard';
 import { Button, Txt } from './ui';
 import { FadeSlide } from './motion';
@@ -18,13 +20,13 @@ import { Orb, OrbMode, Rings, StreamText, TypingDots } from './AssistantOrb';
 
 type Msg = { id: number; from: 'me' | 'bot'; text: string; places?: Place[]; stream?: boolean };
 const STATUS: Record<OrbMode, string> = { idle: 'Ready to help', listening: 'Listening…', thinking: 'Thinking…', speaking: 'Answering…' }; // shown through tr()
-const GREETING = 'Hi! Ask me about places to visit in Delhi. Tap the mic and speak, or type.';
 
-type Props = { visible: boolean; onClose: () => void; places: Place[]; loc: Coords | null; day: number; today: Date | null; onOpenPlace: (id: string) => void };
+type Props = { visible: boolean; onClose: () => void; places: Place[]; loc: Coords | null; day: number; today: Date | null; onOpenPlace: (id: string) => void; city?: City };
 
 /** Voice assistant for finding places. It answers from the app's own place data, so it never makes up details. */
 export type VoiceHandle = { /** Call straight from the tap that opens the sheet: browsers only allow the microphone to start inside a tap. */ startNow: () => void };
-export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ visible, onClose, places, loc, day, today, onOpenPlace }, ref) {
+export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ visible, onClose, places, loc, day, today, onOpenPlace, city = 'delhi' }, ref) {
+  const GREETING = CITIES[city].greeting; const SUGGESTIONS = CITIES[city].suggestions;
   const insets = useSafeAreaInsets();
   const [msgs, setMsgs] = useState<Msg[]>([{ id: 0, from: 'bot', text: GREETING }]);
   const [text, setText] = useState('');
@@ -51,7 +53,7 @@ export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ v
     setText(''); setThinking(true); setLastQ(clean);
     // A short pause so the assistant visibly "thinks" before it answers.
     timers.current.push(setTimeout(() => {
-      const a: VoiceAnswer = answerQuery(clean, places, { loc, now: today ?? new Date() });
+      const a: VoiceAnswer = answerQuery(clean, places, { loc, now: today ?? new Date(), city });
       setThinking(false);
       setMsgs((m) => [...m, { id: idRef.current++, from: 'bot', text: a.reply, places: a.places.slice(0, 5), stream: true }]);
       if (spoken && !mutedRef.current) {
@@ -59,14 +61,14 @@ export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ v
         timers.current.push(setTimeout(() => setSpeaking(false), Math.min(14000, 700 + a.reply.length * 60)));
       }
     }, 750));
-  }, [places, loc, today]);
+  }, [places, loc, today, city]);
   const endStream = useCallback((id: number) => setMsgs((m) => m.map((x) => (x.id === id ? { ...x, stream: false } : x))), []);
 
   /** Every visit starts a fresh conversation. */
   const reset = useCallback(() => {
     setMsgs([{ id: 0, from: 'bot', text: GREETING }]); idRef.current = 1;
     setText(''); setThinking(false); setSpeaking(false); setLastQ('');
-  }, []);
+  }, [GREETING]);
   const stopListen = useCallback(() => { stopRef.current?.(); stopRef.current = null; setListening(false); }, []);
   const listen = useCallback(async () => {
     if (bridged) return;
@@ -124,6 +126,7 @@ export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ v
   const streaming = msgs.some((m) => m.stream);
   const mode: OrbMode = listening ? 'listening' : thinking ? 'thinking' : speaking || streaming ? 'speaking' : 'idle';
   const hero = msgs.length === 1 && !thinking;
+  useBarOverlay(visible, '#111216', colors.overlay);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
@@ -136,7 +139,7 @@ export const VoiceSheet = forwardRef<VoiceHandle, Props>(function VoiceSheet({ v
           <View style={s.head}>
             {hero ? null : <Orb mode={mode} size={40} />}
             <View style={{ flex: 1 }}>
-              <Txt w="bold" style={{ fontSize: 18 }}>{tr('Delhi assistant')}</Txt>
+              <Txt w="bold" style={{ fontSize: 18 }}>{tr(`${CITIES[city].name} assistant`)}</Txt>
               <Txt style={{ fontSize: 13, color: mode === 'idle' ? colors.sub : colors.primary }}>{tr(STATUS[mode])}</Txt>
             </View>
             <Pressable onPress={() => { setMuted((v) => !v); stopSpeaking(); setSpeaking(false); }} accessibilityRole="button" accessibilityLabel={muted ? tr('Turn on spoken answers') : tr('Turn off spoken answers')} hitSlop={8} style={s.iconBtn}>

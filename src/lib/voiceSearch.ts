@@ -1,12 +1,13 @@
 import type { Category, Coords, Place } from '../types';
 import { distanceKm } from './distance';
+import { CITIES } from '../data/cities';
 import { priceFor } from './pricing';
 import { FULL_DAY_NAMES, getStatus } from './status';
 import { getLang } from '../i18n';
 import { localizePlace } from '../i18n/places';
 
 export type VoiceAnswer = { reply: string; places: Place[]; kind: 'place' | 'list' | 'plan' | 'help' | 'none' };
-type Ctx = { loc: Coords | null; now: Date };
+type Ctx = { loc: Coords | null; now: Date; city?: 'delhi' | 'bengaluru' };
 
 export const SUGGESTIONS = ['Free places to visit', 'Museums open on Tuesday', 'Ticket price for Qutub Minar', 'Nearest metro to Red Fort', 'Temples near me', 'Gardens to visit', 'Monuments open today'];
 
@@ -124,7 +125,7 @@ export function answerQuery(text: string, places: Place[], ctx: Ctx): VoiceAnswe
   const d = dayFrom(q, ctx.now);
 
   if (has(q, /^(hi|hello|hey|help)\b|what can you do|how do you work/)) {
-    return { kind: 'help', places: [], reply: H('Ask me about places in Delhi. For example: free places to visit, museums open on Monday, ticket price for Qutub Minar.', 'दिल्ली की जगहों के बारे में पूछिए। जैसे: मुफ़्त जगहें, सोमवार को खुले संग्रहालय, क़ुतुब मीनार का टिकट।') };
+    return { kind: 'help', places: [], reply: H(ctx.city === 'bengaluru' ? CITIES.bengaluru.help : 'Ask me about places in Delhi. For example: free places to visit, museums open on Monday, ticket price for Qutub Minar.', 'दिल्ली की जगहों के बारे में पूछिए। जैसे: मुफ़्त जगहें, सोमवार को खुले संग्रहालय, क़ुतुब मीनार का टिकट।') };
   }
 
   // 1. A specific place named in the question.

@@ -31,3 +31,30 @@ export function useBridgeCaps(): Caps {
   useEffect(() => onBridge((m) => { if (m.dx === 'caps') setC({ dictation: !!m.dictation, tts: !!m.tts, links: !!m.links }); }), []);
   return inFrame ? c : { dictation: false, tts: false, links: false };
 }
+
+/**
+ * Preview only: while a full-screen layer (photo page, dimmed sheet) is open, the phone's status bar goes
+ * see-through so that layer runs right up to the top edge. Layers can stack; the top one decides.
+ */
+const bars: { id: number; fg: string; bg: string }[] = [];
+let barId = 0;
+const sendBar = () => {
+  const top = bars[bars.length - 1];
+  post(top ? { dx: 'bar', bg: top.bg, fg: top.fg } : { dx: 'bar', bg: '#ffffff', fg: '#111216' });
+};
+export function useBarOverlay(active: boolean, fg = '#111216', bg = 'transparent') {
+  useEffect(() => {
+    if (!active) return;
+    const e = { id: ++barId, fg, bg };
+    bars.push(e);
+    sendBar();
+    return () => { const i = bars.findIndex((b) => b.id === e.id); if (i >= 0) bars.splice(i, 1); sendBar(); };
+  }, [active, fg, bg]);
+}
+
+// Web only: the browser's black focus box around text fields isn't part of the design.
+if (w && w.document) {
+  const st = w.document.createElement('style');
+  st.textContent = 'input,textarea{outline:none!important;box-shadow:none!important}';
+  w.document.head.appendChild(st);
+}

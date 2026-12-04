@@ -3,7 +3,8 @@ import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Car, ChevronRight, MapPin, TrainFront } from 'lucide-react-native';
 import type { Coords, Place } from '../types';
 import { colors } from '../theme';
-import { CAB_APPS, CabApp, estimateCab, estimateMetro, IXIGO_METRO_URL } from '../lib/commute';
+import { CAB_APPS, CabApp, estimateCab, estimateMetro } from '../lib/commute';
+import { CITIES } from '../data/cities';
 import { formatAway } from '../lib/distance';
 import { useExtLink } from '../lib/links';
 import { NotAvailable, Txt, Unverified } from './ui';
@@ -40,7 +41,9 @@ function AppRow({ app: a, place: p, from }: { app: CabApp; place: Place; from: C
 
 /** "Getting there": one card for the metro and one for a cab, each with an estimated fare and a way to book. */
 export function CommuteCards({ place: p, km, from, day, locState, onAllowLocation }: { place: Place; km: number | null; from: Coords | null; day: number; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void }) {
-  const metro = estimateMetro(km, day);
+  const city = p.city ?? 'delhi';
+  const info = CITIES[city];
+  const metro = estimateMetro(km, day, city);
   const cab = estimateCab(km);
   return (
     <View style={{ gap: 12 }}>
@@ -64,12 +67,12 @@ export function CommuteCards({ place: p, km, from, day, locState, onAllowLocatio
           <View style={s.fareBox}>
             <Txt w="bold" style={{ fontSize: 22, color: colors.ink }}>{tr('About ₹{fare}', { fare: metro.fare })}</Txt>
             <Txt style={{ fontSize: 13, color: colors.sub }}>
-              {tr('Estimated one-way fare for one adult, {kind}. The exact fare depends on the station you board at. Airport Express costs more.', { kind: metro.sunday ? tr('Sunday rate') : tr('Monday to Saturday') })}
+              {city === 'delhi' ? tr('Estimated one-way fare for one adult, {kind}. The exact fare depends on the station you board at. Airport Express costs more.', { kind: metro.sunday ? tr('Sunday rate') : tr('Monday to Saturday') }) : tr('Estimated one-way fare for one adult. The exact fare depends on the stations you travel between.')}
             </Txt>
           </View>
         ) : null}
-        <Cta label={tr('Book metro ticket on ixigo')} hint={tr('Opens ixigo in your browser or app')} url={IXIGO_METRO_URL} onPress={() => open(IXIGO_METRO_URL)} />
-        <Txt style={{ fontSize: 12, color: colors.sub }}>{tr('You choose your stations on ixigo. Tickets are QR codes for Delhi Metro.')}</Txt>
+        {info.metroBookUrl && info.metroBookLabel ? <Cta label={tr(info.metroBookLabel)} hint={tr('Opens ixigo in your browser or app')} url={info.metroBookUrl} onPress={() => open(info.metroBookUrl!)} /> : null}
+        <Txt style={{ fontSize: 12, color: colors.sub }}>{tr(info.metroNote)}</Txt>
       </View>
 
       <View style={s.card}>

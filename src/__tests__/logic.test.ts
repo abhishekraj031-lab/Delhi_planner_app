@@ -7,7 +7,9 @@ import { buildPlan, explainPlan, planMapsUrl } from '../lib/plan';
 import { categoriesWithPlaces, hasCollectedData, visiblePlaces } from '../lib/places';
 import { matchesBudget, NO_EXTRA, whenInfo } from '../lib/filters';
 
-const all = places as unknown as Place[];
+const everything = places as unknown as Place[];
+/** The Delhi-NCR places. Bengaluru has its own checks below. */
+const all = everything.filter((p) => p.city !== 'bengaluru');
 const find = (id: string) => all.find((p) => p.id === id) as Place;
 const none = new Set<string>();
 const base = { category: 'All' as const, query: '', freeOnly: false, savedOnly: false, day: 3 };
@@ -125,14 +127,14 @@ describe('filters and search', () => {
 });
 
 test('places without collected data are hidden, tabs follow the rest', () => {
-  const shown = (places as unknown as Place[]).filter(hasCollectedData);
+  const shown = (places as unknown as Place[]).filter((p) => p.city !== 'bengaluru').filter(hasCollectedData);
   expect(shown.length).toBe(33);
   expect(shown.every((p) => p.source !== 'Not collected yet')).toBe(true);
   expect(categoriesWithPlaces(shown).length).toBe(6);
 });
 
 test('plan my day chains nearby places that are open that day', () => {
-  const all = places as unknown as Place[];
+  const all = (places as unknown as Place[]).filter((p) => p.city !== 'bengaluru');
   const plan = buildPlan(all.filter(hasCollectedData), 1, null);
   expect(plan.length).toBeGreaterThan(1);
   expect(plan.every((s) => !s.place.closedDays!.includes(1))).toBe(true);
@@ -149,7 +151,7 @@ test('plan opens as one Maps route through all stops', () => {
 });
 
 test('plan explains why: open that day, nearest chain, start point', () => {
-  const all = (places as unknown as Place[]).filter(hasCollectedData);
+  const all = (places as unknown as Place[]).filter((p) => p.city !== 'bengaluru').filter(hasCollectedData);
   const plan = buildPlan(all, 1, null);
   const why = explainPlan(all, 1, null, plan)!;
   expect(why.openCount).toBeGreaterThan(plan.length);
@@ -159,7 +161,7 @@ test('plan explains why: open that day, nearest chain, start point', () => {
 
 describe('voice search', () => {
   const { answerQuery, SUGGESTIONS } = require('../lib/voiceSearch');
-  const all = (require('../data/places.json') as Place[]).filter(hasCollectedData);
+  const all = (require('../data/places.json') as Place[]).filter((p) => p.city !== 'bengaluru').filter(hasCollectedData);
   const mon = new Date('2026-11-23T10:00:00'); // a Monday
   const ctx = { loc: null, now: mon };
   test('place price', () => {
@@ -284,5 +286,40 @@ describe('grouped filters', () => {
     expect(whenInfo('weekend', null, 2).day).toBe(6);
     expect(whenInfo('weekdays', 1, 2).label).toBe('Monday');
     expect(NO_EXTRA.when).toBe('today');
+  });
+});
+
+
+describe('Bengaluru data', () => {
+  const blr = everything.filter((p) => p.city === 'bengaluru');
+  it('has 14 unique places with ids that do not clash with Delhi', () => {
+    expect(blr).toHaveLength(14);
+    expect(new Set(everything.map((p) => p.id)).size).toBe(everything.length);
+  });
+  it('every place sits inside Bengaluru', () => {
+    for (const p of blr) {
+      expect(p.lat).toBeGreaterThan(12.8); expect(p.lat).toBeLessThan(13.15);
+      expect(p.lng).toBeGreaterThan(77.45); expect(p.lng).toBeLessThan(77.8);
+    }
+  });
+  it('only links an official booking page, and never invents a price', () => {
+    expect(blr.filter((p) => p.bookUrl).map((p) => p.id)).toEqual(['visvesvaraya-museum']);
+    for (const p of blr) expect(p.source).not.toBe('Not collected yet');
+    expect(blr.find((p) => p.id === 'jawaharlal-nehru-planetarium')!.price.weekday.i).toBeNull();
+  });
+  it('shows sunrise and sunset for the right city', () => {
+    const { sunTimes } = require('../lib/sun');
+    const d = new Date(2026, 5, 21);
+    expect(sunTimes(d, 'bengaluru').rise).toBeGreaterThan(sunTimes(d, 'delhi').rise);
+    expect(sunTimes(d, 'bengaluru').rise).toBeGreaterThan(5 * 60 + 40);
+    expect(sunTimes(d, 'bengaluru').rise).toBeLessThan(6 * 60 + 10);
+    expect(sunTimes(d, 'bengaluru').set).toBeGreaterThan(18 * 60 + 30);
+  });
+  it('uses Namma Metro fares for Bengaluru', () => {
+    const { estimateMetro } = require('../lib/commute');
+    expect(estimateMetro(1, 1, 'bengaluru').fare).toBe(10);
+    expect(estimateMetro(5, 1, 'bengaluru').fare).toBe(40);  // 6.25 km track
+    expect(estimateMetro(5, 0, 'bengaluru').fare).toBe(40);  // no Sunday slab
+    expect(estimateMetro(40, 1, 'bengaluru').fare).toBe(90);
   });
 });

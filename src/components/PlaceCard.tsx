@@ -13,7 +13,7 @@ import { PlaceVisual } from './Visual';
 
 type Props = { place: Place; km: number | null; day: number; today: Date | null; saved: boolean; onOpen: () => void; onToggleSave: () => void };
 
-export const areaLabel = (p: Place) => (['Noida', 'Gurugram'].includes(p.areaEn ?? p.area) ? p.area : `${p.area}, ${tr('Delhi')}`);
+export const areaLabel = (p: Place) => (p.city === 'bengaluru' ? `${p.area}, ${tr('Bengaluru')}` : ['Noida', 'Gurugram'].includes(p.areaEn ?? p.area) ? p.area : `${p.area}, ${tr('Delhi')}`);
 
 
 /** Status text for the badge on the photo: "Open till 5pm", "Today closed", etc. */

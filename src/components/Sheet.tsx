@@ -4,10 +4,12 @@ import { X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme';
 import { tr } from '../i18n';
+import { useBarOverlay } from '../lib/bridge';
 
 /** Bottom sheet over a dimmed screen (matches the Figma detail sheet). */
 export function Sheet({ visible, onClose, children, label }: { visible: boolean; onClose: () => void; children?: React.ReactNode; label: string }) {
   const insets = useSafeAreaInsets();
+  useBarOverlay(visible, '#111216', colors.overlay);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={s.wrap}>

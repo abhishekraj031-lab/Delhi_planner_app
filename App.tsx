@@ -28,7 +28,8 @@ import { useWall } from './src/hooks/useWall';
 import { shareText } from './src/lib/wall';
 import { distanceKm } from './src/lib/distance';
 import { Bell, ChevronDown, Church, CircleUser, Dome, FerrisWheel, Landmark, Lighthouse, Heart, MapPin, Search, ShoppingBag, SlidersHorizontal, Ticket, Trees, X } from 'lucide-react-native';
-import type { Category, Place } from './src/types';
+import type { Category, City, Place } from './src/types';
+import { CITIES, cityOf } from './src/data/cities';
 import { colors, font, fontFor } from './src/theme';
 import { loadPlaces } from './src/data/repository';
 import { categoriesWithPlaces, visiblePlaces } from './src/lib/places';
@@ -74,7 +75,10 @@ function CategoryTab({ label, cat, on, onPress }: { label: string; cat: Category
 function Home() {
   const insets = useSafeAreaInsets();
   const { lang, setLang, t: tt } = useLang();
-  const [placesEn, setPlaces] = useState<Place[]>([]);
+  const [allPlaces, setPlaces] = useState<Place[]>([]);
+  const [city, setCityState] = useState<City>('delhi');
+  const cityInfo = CITIES[city];
+  const placesEn = useMemo(() => allPlaces.filter((p) => cityOf(p) === city), [allPlaces, city]);
   const places = useMemo(() => (lang === 'hi' ? placesEn.map(localizePlace) : placesEn), [placesEn, lang]);
   const [savedAll, setSaved] = useState<Set<string>>(new Set());
   const [pendingSave, setPendingSave] = useState<{ ids: string[]; reopen: string | null } | null>(null);
@@ -126,18 +130,26 @@ function Home() {
   const { user, ready: authReady, signIn, signOut, setDisplayName, setPhoto } = useAuth();
   // Saving needs a login: logged-out visitors see nothing saved, and are asked to log in first.
   const saved = useMemo(() => (user ? savedAll : new Set<string>()), [user, savedAll]);
-  const { loc, state, requestCurrent, chooseArea } = useLocation();
+  const { loc: locRaw, state, requestCurrent, chooseArea } = useLocation();
+  // A location from another city (for example a Delhi GPS fix while browsing Bengaluru) is ignored, so distances stay meaningful.
+  const loc = useMemo(() => (locRaw && distanceKm(locRaw, cityInfo.centre) <= cityInfo.centre.radiusKm ? locRaw : null), [locRaw, cityInfo]);
+  const setCity = useCallback((c: City) => {
+    setCityState(c); saveJSON(KEYS.city, c); setQuery(''); setExtra(NO_EXTRA); setOpenId(null);
+    const here = allPlaces.filter((p) => cityOf(p) === c);
+    setCategory((cur) => (cur === 'All' || here.some((p) => p.category === cur) ? cur : (categoriesWithPlaces(here)[0] ?? 'All')));
+  }, [allPlaces]);
   const wall = useWall();
   const me = user ? (user.displayName || tt('You')) : null;
   const toast = (m: string) => { setNotice(m); setTimeout(() => setNotice(null), 2200); };
   const doShare = async (text: string) => { const r = await shareText(text); if (r === 'unsupported') setShareMsg(text); };
-  const invite = () => doShare(tt('Join me on Ghummakad. We can share photos of the places we visit in Delhi.'));
+  const invite = () => doShare(tt('Join me on Ghummakad. We can share photos of the places we visit in {city}.', { city: tt(cityInfo.name) }));
   /** After a successful login the user always lands on the home page. */
   const signInHome = async (id: string, code: string) => { const ok = await signIn(id, code); if (ok) { setLoginOpen(false); setSub(null); setTab('home'); } return ok; };
   const needLogin = (fn: () => void) => (user ? fn() : setLoginOpen(true));
 
   useEffect(() => {
     loadPlaces().then(setPlaces);
+    loadJSON<City | null>(KEYS.city, null).then((c) => { if (c === 'delhi' || c === 'bengaluru') setCityState(c); });
     loadJSON<string[]>(KEYS.saved, []).then((ids) => setSaved(new Set(ids)));
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
@@ -248,7 +260,7 @@ function Home() {
           onInvite={() => needLogin(invite)}
           onLike={(id) => needLogin(() => wall.toggleLike(id))}
           onComment={(id, text) => needLogin(() => wall.addComment(id, me as string, text))}
-          onShare={(post) => doShare(`${post.caption ? `${post.caption} - ` : ''}${placeName(post.placeId) ? `${placeName(post.placeId)}, ${tt('Delhi')}. ` : ''}${tt('Shared from Ghummakad.')}`)}
+          onShare={(post) => doShare(`${post.caption ? `${post.caption} - ` : ''}${placeName(post.placeId) ? `${placeName(post.placeId)}, ${tt(cityInfo.name)}. ` : ''}${tt('Shared from Ghummakad.')}`)}
           onDelete={wall.removePost} onOpenPlace={setOpenId} />
       );
     } else if (tab === 'favourites' && user && favRows.length > 0) {
@@ -301,7 +313,14 @@ function Home() {
           </Pressable>
         ) : (
           <View style={{ flex: 1 }}>
-            <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
+              <Pressable onPress={() => setCity(city === 'delhi' ? 'bengaluru' : 'delhi')} hitSlop={8} accessibilityRole="button" accessibilityLabel={tt('City: {name}. Tap to switch', { name: tt(cityInfo.name) })}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 2, height: 26, paddingLeft: 10, paddingRight: 6, borderRadius: 13, backgroundColor: colors.fill, opacity: pressed ? 0.7 : 1 })}>
+                <Txt w="semi" style={{ fontSize: 12, color: colors.ink }}>{tt(cityInfo.short)}</Txt>
+                <ChevronDown size={14} color={colors.ink} />
+              </Pressable>
+            </View>
             <Pressable onPress={() => setShowLocation(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: locLabel })} style={s.loc}>
               <MapPin size={14} color={colors.sub} />
               <Txt style={{ color: colors.sub, fontSize: 13 }}>{locLabel}</Txt>
@@ -325,9 +344,9 @@ function Home() {
           <Search size={20} color={colors.text} />
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <TextInput value={query} onChangeText={setQuery} placeholder="" accessibilityLabel={tt('Search places')} returnKeyType="search" style={[s.input, { fontFamily: fontFor('regular') }]} />
-            {query ? null : <RotatingHint items={['India Gate', 'free places', 'Qutub Minar', 'nearest metro', 'Lotus Temple']} />}
+            {query ? null : <RotatingHint items={cityInfo.hints} />}
           </View>
-          <Pressable ref={aiRef} onPress={() => { setShowVoice(true); voiceRef.current?.startNow(); }} hitSlop={{ top: 6, bottom: 6, left: 6, right: 8 }} accessibilityRole="button" accessibilityLabel={tt('Ask the Delhi assistant')} style={({ pressed }) => [s.mic, { opacity: pressed ? 0.8 : 1 }]}>
+          <Pressable ref={aiRef} onPress={() => { setShowVoice(true); voiceRef.current?.startNow(); }} hitSlop={{ top: 6, bottom: 6, left: 6, right: 8 }} accessibilityRole="button" accessibilityLabel={tt(`Ask the ${cityInfo.name} assistant`)} style={({ pressed }) => [s.mic, { opacity: pressed ? 0.8 : 1 }]}>
             <SpeakingBars size={24} />
           </Pressable>
         </View>
@@ -369,14 +388,14 @@ function Home() {
       <TabBar key="tabbar" tab={tab} onChange={setTab} />
       <PlaceDetail place={openPlace} km={openKm} loc={loc?.kind === 'gps' ? loc : null} locState={state} onAllowLocation={requestCurrent} day={day} today={today} saved={openId ? saved.has(openId) : false} nearby={nearby} onOpenPlace={setOpenId}
         onClose={() => setOpenId(null)} onToggleSave={() => openId && requestToggle(openId)} />
-      <VoiceSheet ref={voiceRef} visible={showVoice} onClose={() => setShowVoice(false)} places={placesEn} loc={loc} day={day} today={today} onOpenPlace={setOpenId} />
+      <VoiceSheet ref={voiceRef} visible={showVoice} onClose={() => setShowVoice(false)} places={placesEn} loc={loc} day={day} today={today} onOpenPlace={setOpenId} city={city} />
       <AuthPrompt visible={pendingSave !== null} onClose={closeLoginPrompt} onSignIn={signInThenSave} />
       <FilterSheet visible={showFilters} onClose={() => setShowFilters(false)} extra={extra} category={category} categories={categoriesWithPlaces(places)}
         hasLocation={!!loc} onSetLocation={() => { setShowFilters(false); setShowLocation(true); }}
         countFor={(x, c) => visiblePlaces(places, { category: c, query, savedOnly: false, day: whenInfo(x.when, x.pick, now.getDay()).day, extra: x, now }, saved, loc).length}
         onApply={(x, c) => { setExtra(x); if (c !== category) { setQuery(''); setCategory(c); } setShowFilters(false); }} />
       <NotificationsSheet visible={showNotes} onClose={() => setShowNotes(false)} />
-      <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} />
+      <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChooseCity={(c) => { setCity(c); }} />
     </View>
   );
 }

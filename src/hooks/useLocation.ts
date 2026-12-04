@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as Location from 'expo-location';
 import type { UserLocation } from '../types';
-import { AREAS } from '../data/areas';
+import { ALL_AREAS } from '../data/cities';
 import { KEYS, loadJSON, saveJSON } from '../lib/storage';
 
 export type LocationState = 'idle' | 'asking' | 'denied' | 'error';
@@ -22,7 +22,7 @@ export function useLocation() {
   }, []);
 
   const chooseArea = useCallback((label: string) => {
-    const a = AREAS.find((x) => x.label === label);
+    const a = ALL_AREAS.find((x) => x.label === label);
     if (!a) return;
     setLoc({ lat: a.lat, lng: a.lng, label: a.label, kind: 'area' });
     saveJSON(KEYS.area, a.label);
