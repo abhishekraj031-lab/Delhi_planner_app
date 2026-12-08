@@ -88,7 +88,7 @@ export function LocationSheet(p: LocProps) {
         <Txt w="bold" style={{ fontSize: 16 }}>{tr('City')}</Txt>
         <Pressable onPress={p.onChangeCity} accessibilityRole="button" accessibilityLabel={tr('Change city')} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: '#E3E3E3' }}>
           <Txt w="semi" style={{ fontSize: 15 }}>{tr(CITIES[p.city].short)}</Txt>
-          <Txt w="semi" style={{ fontSize: 14, color: colors.primary }}>{tr('Change')}</Txt>
+          <Txt w="semi" style={{ fontSize: 14, color: colors.primaryText }}>{tr('Change')}</Txt>
         </Pressable>
       </View>
       <View style={{ gap: 8 }}>

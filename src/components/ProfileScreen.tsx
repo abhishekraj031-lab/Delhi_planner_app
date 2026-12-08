@@ -173,7 +173,7 @@ export function ProfileScreen(p: Props) {
         </Card>
       ) : (
         <Pressable onPress={() => setConfirm(true)} accessibilityRole="button" accessibilityLabel={tr('Delete account')} style={({ pressed }) => ({ alignSelf: 'center', flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10, opacity: pressed ? 0.6 : 1 })}>
-          <Trash2 size={16} color={colors.primary} /><Txt w="semi" style={{ color: colors.primary, fontSize: 14 }}>{tr('Delete account')}</Txt>
+          <Trash2 size={16} color={colors.primary} /><Txt w="semi" style={{ color: colors.primaryText, fontSize: 14 }}>{tr('Delete account')}</Txt>
         </Pressable>
       )}
       <CropSheet uri={cropUri} onCancel={() => setCropUri(null)} onDone={(u) => { setCropUri(null); p.onPhoto(u); }} />
