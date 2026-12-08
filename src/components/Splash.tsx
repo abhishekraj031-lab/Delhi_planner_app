@@ -81,8 +81,8 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
             <AnimatedEllipse key={i} cx={360} cy={450} rx={r.rx} ry={r.ry} stroke={colors.primary} strokeWidth={4} fill="none" opacity={r.op} />
           ))}
         </Svg>
-        <Animated.View style={{ position: 'absolute', left: 240 * k, top: 250 * k, width: 240 * k, height: 240 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
-          <Svg width={240 * k} height={240 * k} viewBox="0 0 160 160">
+        <Animated.View style={{ position: 'absolute', left: 270 * k, top: 290 * k, width: 180 * k, height: 180 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
+          <Svg width={180 * k} height={180 * k} viewBox="0 0 160 160">
             <AnimatedRect x={0} y={0} width={160} height={160} rx={36} fill={INDIGO} opacity={a.tileOp} />
             <AnimatedPath d={ARCH_PATH} stroke="#ffffff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={[200, 200]} strokeDashoffset={a.arch} />
             <AnimatedPath d={GROUND_PATH} stroke={colors.primary} strokeWidth={9} strokeLinecap="round" fill="none" strokeDasharray={[100, 100]} strokeDashoffset={a.ground} />
