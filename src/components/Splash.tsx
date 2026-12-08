@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Easing, View, useWindowDimensions } from 'react-native';
-import Svg, { Defs, Ellipse, G, LinearGradient, Mask, Path, Stop } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
 import { Txt } from './ui';
 import { post } from '../lib/bridge';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-/** The G-pin mark, drawn as one stroke. */
-const G_PATH = 'M70.7 24.6 A27 27 0 0 0 23 42 C23 62 38 80 50 92 C62 80 77 62 77 50 H52';
-const G_LEN = 200.2;
+/** The mark: a monument doorway with the sun, on indigo. */
+const INDIGO = '#1E2A5A';
+const ARCH_PATH = 'M45 122 V82 Q45 52 80 30 Q115 52 115 82 V122';
+const GROUND_PATH = 'M30 122 H130';
 
 const cl = (x: number) => Math.min(1, Math.max(0, x));
 const prog = (t: number, a: number, b: number) => cl((t - a) / (b - a));
@@ -29,16 +32,18 @@ function track(T: Animated.Value, a: number, b: number, fn: (t: number) => numbe
 
 const WORD = 'Ghummakad'.split('');
 
-/** Launch screen: the G-pin draws itself, pops with ripples, then moves up as "Ghummakad" pops in letter by letter. */
+/** Launch screen: the arch tile appears, the doorway draws itself and the sun pops, then the mark moves up as "Ghummakad" pops in letter by letter. */
 export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number }) {
   const { width } = useWindowDimensions();
   const k = Math.min((width / 720) * 0.74, 0.55); // everything is laid out on a 720-unit stage
   const T = useRef(new Animated.Value(0)).current;
 
   const a = useMemo(() => {
-    const dash = track(T, 0.2, 1.3, (t) => G_LEN * (1 - easeInOut(prog(t, 0.2, 1.3))));
-    const show = track(T, 0.19, 0.22, (t) => (t >= 0.2 ? 1 : 0));
     const scale = track(T, 1.3, 1.85, (t) => { const q = prog(t, 1.3, 1.8); return 1 + 0.14 * Math.sin(Math.PI * easeOut(q)) * (1 - q * 0.3); });
+    const tileOp = track(T, 0.1, 0.4, (t) => prog(t, 0.1, 0.4));
+    const arch = track(T, 0.5, 1.3, (t) => 200 * (1 - easeInOut(prog(t, 0.5, 1.3))));
+    const ground = track(T, 1.15, 1.5, (t) => 100 * (1 - easeOut(prog(t, 1.15, 1.5))));
+    const sun = track(T, 1.3, 1.8, (t) => 14 * Math.max(0, back(prog(t, 1.3, 1.8))));
     const lift = track(T, 2.0, 2.7, (t) => -65 * k * easeInOut(prog(t, 2.0, 2.7)));
     const ripple = [1.35, 1.55].map((t0) => ({
       rx: track(T, t0, t0 + 0.9, (t) => 10 + 190 * easeOut(prog(t, t0, t0 + 0.9))),
@@ -54,7 +59,7 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
       };
     });
     const out = T.interpolate({ inputRange: [ms - 600, ms], outputRange: [1, 0], extrapolate: 'clamp' });
-    return { dash, show, scale, lift, ripple, letters, out };
+    return { tileOp, arch, ground, sun, scale, lift, ripple, letters, out };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k, ms]);
 
@@ -76,40 +81,18 @@ export function Splash({ onDone, ms = 5600 }: { onDone: () => void; ms?: number 
             <AnimatedEllipse key={i} cx={360} cy={450} rx={r.rx} ry={r.ry} stroke={colors.primary} strokeWidth={4} fill="none" opacity={r.op} />
           ))}
         </Svg>
-        <Animated.View style={{ position: 'absolute', left: 240 * k, top: 210 * k, width: 240 * k, height: 300 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
-          <Svg width={240 * k} height={300 * k} viewBox="10 4 80 100">
-            <Defs>
-              <LinearGradient id="gBase" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="94">
-                <Stop offset="0" stopColor="#EE6A5B" />
-                <Stop offset="0.45" stopColor="#F7A93B" />
-                <Stop offset="0.72" stopColor="#FFC445" />
-                <Stop offset="1" stopColor="#EE6A5B" />
-              </LinearGradient>
-              <LinearGradient id="gTop" gradientUnits="userSpaceOnUse" x1="72" y1="22" x2="24" y2="46">
-                <Stop offset="0" stopColor="#9BE15D" />
-                <Stop offset="1" stopColor="#2FC6C9" />
-              </LinearGradient>
-              <LinearGradient id="gBar" gradientUnits="userSpaceOnUse" x1="52" y1="44" x2="78" y2="58">
-                <Stop offset="0" stopColor="#7AD0FF" />
-                <Stop offset="1" stopColor="#3E9BFF" />
-              </LinearGradient>
-              <Mask id="gReveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="110">
-                <AnimatedPath d={G_PATH} stroke="#ffffff" strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none"
-                  strokeDasharray={[G_LEN, G_LEN]} strokeDashoffset={a.dash} opacity={a.show} />
-              </Mask>
-            </Defs>
-            <G mask="url(#gReveal)">
-              <Path d={G_PATH} transform="translate(0 2.5)" stroke="#000000" strokeOpacity={0.18} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              <Path d={G_PATH} stroke="url(#gBase)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              <Path d={G_PATH} stroke="url(#gTop)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="62 400" />
-              <Path d={G_PATH} stroke="url(#gBar)" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray="40 400" strokeDashoffset={-172} />
-            </G>
+        <Animated.View style={{ position: 'absolute', left: 240 * k, top: 250 * k, width: 240 * k, height: 240 * k, transform: [{ translateY: a.lift }, { scale: a.scale }], transformOrigin: '50% 85%' }}>
+          <Svg width={240 * k} height={240 * k} viewBox="0 0 160 160">
+            <AnimatedRect x={0} y={0} width={160} height={160} rx={36} fill={INDIGO} opacity={a.tileOp} />
+            <AnimatedPath d={ARCH_PATH} stroke="#ffffff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={[200, 200]} strokeDashoffset={a.arch} />
+            <AnimatedPath d={GROUND_PATH} stroke={colors.primary} strokeWidth={9} strokeLinecap="round" fill="none" strokeDasharray={[100, 100]} strokeDashoffset={a.ground} />
+            <AnimatedCircle cx={80} cy={90} r={a.sun} fill={colors.primary} />
           </Svg>
         </Animated.View>
         <View style={{ position: 'absolute', left: 0, right: 0, top: 466 * k, flexDirection: 'row', justifyContent: 'center' }}>
           {WORD.map((c, i) => (
             <Animated.View key={i} style={{ opacity: a.letters[i].op, transform: [{ translateY: a.letters[i].y }, { scale: a.letters[i].sc }] }}>
-              <Txt style={{ fontSize: 92 * k, color: colors.primary, fontFamily: 'Outfit_900Black', letterSpacing: -2 * k, lineHeight: 100 * k }}>{c}</Txt>
+              <Txt style={{ fontSize: 92 * k, color: INDIGO, fontFamily: 'Outfit_900Black', letterSpacing: -2 * k, lineHeight: 100 * k }}>{c}</Txt>
             </Animated.View>
           ))}
         </View>
