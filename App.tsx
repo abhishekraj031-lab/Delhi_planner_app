@@ -73,7 +73,7 @@ function CategoryTab({ label, cat, on, onPress }: { label: string; cat: Category
   );
 }
 
-function Home() {
+function Home({ splashing = false }: { splashing?: boolean }) {
   const insets = useSafeAreaInsets();
   const { lang, setLang, t: tt } = useLang();
   const [allPlaces, setPlaces] = useState<Place[]>([]);
@@ -394,7 +394,7 @@ function Home() {
         onApply={(x, c) => { setExtra(x); if (c !== category) { setQuery(''); setCategory(c); } setShowFilters(false); }} />
       <NotificationsSheet visible={showNotes} onClose={() => setShowNotes(false)} />
       <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChangeCity={() => { setShowLocation(false); setCityPage(true); }} />
-      <CityPage visible={!cityReady || cityPage} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} onLocation={() => { setCityPage(false); setShowLocation(true); }} />
+      <CityPage visible={(!cityReady || cityPage) && !splashing} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} onLocation={() => { setCityPage(false); setShowLocation(true); }} />
     </View>
   );
 }
@@ -446,7 +446,7 @@ function Root() {
   // The app loads underneath while the splash plays, then the splash slides off to the left.
   return (
     <View style={{ flex: 1, backgroundColor: '#fff' }}>
-      {ready ? <Home /> : null}
+      {ready ? <Home splashing={splash} /> : null}
       {splash ? <Splash onDone={() => setSplash(false)} /> : null}
     </View>
   );
