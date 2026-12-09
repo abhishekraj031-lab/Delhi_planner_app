@@ -1,4 +1,5 @@
 import type { City, Coords, Place } from '../types';
+import { distanceKm } from '../lib/distance';
 
 export type MetroSlab = { upToKm: number; weekday: number; sunday: number };
 export type CityInfo = {
@@ -67,3 +68,13 @@ export const CITIES: Record<City, CityInfo> = {
 export const CITY_LIST: CityInfo[] = [CITIES.delhi, CITIES.bengaluru];
 export const cityOf = (p: Pick<Place, 'city'>): City => p.city ?? 'delhi';
 export const ALL_AREAS = CITY_LIST.flatMap((c) => c.areas);
+
+/** The city a point is in: the nearest city centre whose service radius contains it, or null when it is in neither. */
+export function detectCity(at: Coords): City | null {
+  let best: { id: City; km: number } | null = null;
+  for (const c of CITY_LIST) {
+    const km = distanceKm(at, c.centre);
+    if (km <= c.centre.radiusKm && (!best || km < best.km)) best = { id: c.id, km };
+  }
+  return best ? best.id : null;
+}

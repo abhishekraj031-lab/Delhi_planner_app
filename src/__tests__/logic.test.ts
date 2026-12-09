@@ -6,6 +6,7 @@ import { distanceKm, formatAway } from '../lib/distance';
 import { buildPlan, explainPlan, planMapsUrl } from '../lib/plan';
 import { categoriesWithPlaces, hasCollectedData, visiblePlaces } from '../lib/places';
 import { matchesBudget, NO_EXTRA, whenInfo } from '../lib/filters';
+import { detectCity } from '../data/cities';
 
 const everything = places as unknown as Place[];
 /** The Delhi-NCR places. Bengaluru has its own checks below. */
@@ -321,5 +322,20 @@ describe('Bengaluru data', () => {
     expect(estimateMetro(5, 1, 'bengaluru').fare).toBe(40);  // 6.25 km track
     expect(estimateMetro(5, 0, 'bengaluru').fare).toBe(40);  // no Sunday slab
     expect(estimateMetro(40, 1, 'bengaluru').fare).toBe(90);
+  });
+});
+
+describe('detectCity', () => {
+  it('finds Delhi-NCR, including Noida and Gurugram', () => {
+    expect(detectCity({ lat: 28.6139, lng: 77.209 })).toBe('delhi');
+    expect(detectCity({ lat: 28.57, lng: 77.326 })).toBe('delhi');
+    expect(detectCity({ lat: 28.495, lng: 77.089 })).toBe('delhi');
+  });
+  it('finds Bengaluru', () => {
+    expect(detectCity({ lat: 12.9716, lng: 77.5946 })).toBe('bengaluru');
+    expect(detectCity({ lat: 12.9698, lng: 77.7499 })).toBe('bengaluru');
+  });
+  it('returns null outside both cities, so the city page is shown instead of assuming Delhi', () => {
+    expect(detectCity({ lat: 19.076, lng: 72.8777 })).toBeNull();
   });
 });

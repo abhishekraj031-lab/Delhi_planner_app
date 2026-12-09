@@ -1,12 +1,14 @@
 import React from 'react';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { colors } from '../theme';
 
-/** Ghummakad mark: the letter G drawn as a map pin. */
+/** Ghummakad mark: an arch with a ground line and a sun, drawn in one colour (the sun is lighter). */
 export function Logo({ size = 80, color = colors.white }: { size?: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityLabel="Ghummakad logo">
-      <Path d="M70.7 24.6 A27 27 0 0 0 23 42 C23 62 38 80 50 92 C62 80 77 62 77 50 H52" stroke={color} strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M36 82 V52 Q36 34 50 22 Q64 34 64 52 V82" stroke={color} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M28 84 H72" stroke={color} strokeWidth={7} strokeLinecap="round" fill="none" />
+      <Circle cx={50} cy={62} r={7.5} fill={color} opacity={0.6} />
     </Svg>
   );
 }

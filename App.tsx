@@ -29,7 +29,7 @@ import { shareText } from './src/lib/wall';
 import { distanceKm } from './src/lib/distance';
 import { Bell, ChevronDown, Church, CircleUser, Dome, FerrisWheel, Landmark, Lighthouse, Heart, MapPin, Search, ShoppingBag, SlidersHorizontal, Ticket, Trees, X } from 'lucide-react-native';
 import type { Category, City, Place } from './src/types';
-import { CITIES, cityOf } from './src/data/cities';
+import { CITIES, cityOf, detectCity } from './src/data/cities';
 import { CityPage } from './src/components/CityPage';
 import { colors, font, fontFor } from './src/theme';
 import { loadPlaces } from './src/data/repository';
@@ -82,6 +82,8 @@ function Home({ splashing = false }: { splashing?: boolean }) {
   const [cityReady, setCityReady] = useState(false);
   const [cityPage, setCityPage] = useState(false);
   const [cityChosen, setCityChosen] = useState(false);
+  // First visit, nothing saved: the city comes from the location when it is allowed. Delhi is never assumed.
+  const [cityNeeded, setCityNeeded] = useState(false);
   const cityInfo = CITIES[city];
   const placesEn = useMemo(() => allPlaces.filter((p) => cityOf(p) === city), [allPlaces, city]);
   const places = useMemo(() => (lang === 'hi' ? placesEn.map(localizePlace) : placesEn), [placesEn, lang]);
@@ -135,7 +137,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
   const { user, ready: authReady, signIn, signOut, setDisplayName, setPhoto } = useAuth();
   // Saving needs a login: logged-out visitors see nothing saved, and are asked to log in first.
   const saved = useMemo(() => (user ? savedAll : new Set<string>()), [user, savedAll]);
-  const { loc: locRaw, state, requestCurrent, chooseArea } = useLocation();
+  const { loc: locRaw, state, settled: locSettled, requestCurrent, chooseArea } = useLocation();
   // A location from another city (for example a Delhi GPS fix while browsing Bengaluru) is ignored, so distances stay meaningful.
   const loc = useMemo(() => (locRaw && distanceKm(locRaw, cityInfo.centre) <= cityInfo.centre.radiusKm ? locRaw : null), [locRaw, cityInfo]);
   const setCity = useCallback((c: City) => {
@@ -143,6 +145,12 @@ function Home({ splashing = false }: { splashing?: boolean }) {
     const here = allPlaces.filter((p) => cityOf(p) === c);
     setCategory((cur) => (cur === 'All' || here.some((p) => p.category === cur) ? cur : (categoriesWithPlaces(here)[0] ?? 'All')));
   }, [allPlaces]);
+  useEffect(() => {
+    if (!cityNeeded || !locSettled) return;
+    const found = locRaw ? detectCity(locRaw) : null;
+    setCityNeeded(false);
+    if (found) { setCity(found); setCityChosen(true); } else setCityPage(true);
+  }, [cityNeeded, locSettled, locRaw, setCity]);
   const wall = useWall();
   const me = user ? (user.displayName || tt('You')) : null;
   const toast = (m: string) => { setNotice(m); setTimeout(() => setNotice(null), 2200); };
@@ -154,7 +162,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
 
   useEffect(() => {
     loadPlaces().then(setPlaces);
-    loadJSON<City | null>(KEYS.city, null).then((c) => { if (c === 'delhi' || c === 'bengaluru') { setCityState(c); setCityChosen(true); } else setCityPage(true); setCityReady(true); });
+    loadJSON<City | null>(KEYS.city, null).then((c) => { if (c === 'delhi' || c === 'bengaluru') { setCityState(c); setCityChosen(true); } else setCityNeeded(true); setCityReady(true); });
     loadJSON<string[]>(KEYS.saved, []).then((ids) => setSaved(new Set(ids)));
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
@@ -394,7 +402,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
         onApply={(x, c) => { setExtra(x); if (c !== category) { setQuery(''); setCategory(c); } setShowFilters(false); }} />
       <NotificationsSheet visible={showNotes} onClose={() => setShowNotes(false)} />
       <LocationSheet visible={showLocation} onClose={() => setShowLocation(false)} loc={loc} state={state} onUseCurrent={requestCurrent} onChooseArea={chooseArea} city={city} onChangeCity={() => { setShowLocation(false); setCityPage(true); }} />
-      <CityPage visible={(!cityReady || cityPage) && !splashing} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} onLocation={() => { setCityPage(false); setShowLocation(true); }} />
+      <CityPage visible={(!cityReady || cityNeeded || cityPage) && !splashing} current={cityChosen ? city : null} onPick={(c) => { setCity(c); setCityChosen(true); setCityPage(false); }} onClose={() => setCityPage(false)} onLocation={() => { setCityPage(false); setShowLocation(true); }} />
     </View>
   );
 }

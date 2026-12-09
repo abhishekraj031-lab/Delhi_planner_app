@@ -9,6 +9,8 @@ export type LocationState = 'idle' | 'asking' | 'denied' | 'error';
 export function useLocation() {
   const [loc, setLoc] = useState<UserLocation | null>(null);
   const [state, setState] = useState<LocationState>('idle');
+  /** True once the first location attempt has finished, whether it was allowed, denied or failed. */
+  const [settled, setSettled] = useState(false);
 
   const requestCurrent = useCallback(async () => {
     setState('asking');
@@ -33,8 +35,9 @@ export function useLocation() {
       const saved = await loadJSON<string | null>(KEYS.area, null);
       if (saved) chooseArea(saved);
       await requestCurrent(); // a fresh GPS fix replaces the saved area when permission is granted
+      setSettled(true);
     })();
   }, [chooseArea, requestCurrent]);
 
-  return { loc, state, requestCurrent, chooseArea };
+  return { loc, state, settled, requestCurrent, chooseArea };
 }
