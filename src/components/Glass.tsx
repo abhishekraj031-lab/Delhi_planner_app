@@ -24,7 +24,7 @@ export function Glass({ children, style, tone = 'light', radius = 24, intensity 
   const fill = dark ? (android ? 'rgba(18,22,30,0.62)' : 'rgba(18,22,30,0.36)') : android ? 'rgba(255,255,255,0.94)' : 'rgba(255,255,255,0.68)';
   return (
     <View style={[g.wrap, { borderRadius: radius, borderColor: dark ? 'rgba(255,255,255,0.28)' : 'rgba(70,35,10,0.08)' }, style]}>
-      <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden' }]} pointerEvents="none">
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: 'hidden', zIndex: -1 }]} pointerEvents="none">
         {android ? null : <BlurView intensity={intensity} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: fill }]} />
         <View style={[g.sheen, { backgroundColor: dark ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.9)' }]} />
@@ -34,6 +34,6 @@ export function Glass({ children, style, tone = 'light', radius = 24, intensity 
   );
 }
 const g = StyleSheet.create({
-  wrap: { borderWidth: 1, shadowColor: '#46230A', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
+  wrap: { zIndex: 0, borderWidth: 1, shadowColor: '#46230A', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 },
   sheen: { position: 'absolute', top: 0, left: 12, right: 12, height: 1 },
 });

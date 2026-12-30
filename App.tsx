@@ -320,14 +320,14 @@ function Home({ splashing = false }: { splashing?: boolean }) {
           <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: `${cityInfo.short}, ${locLabel}` })} style={{ flex: 1 }}>
             <View style={s.loc}>
               <MapPin size={20} color={colors.primary} />
-              <Txt w="bold" numberOfLines={1} style={{ fontSize: 20, flexShrink: 1 }}>{tt(cityInfo.short)}</Txt>
+              <Txt w="bold" numberOfLines={1} style={{ fontSize: 24, letterSpacing: -0.4, flexShrink: 1 }}>{tt(cityInfo.short)}</Txt>
               <ChevronDown size={18} color={colors.ink} />
             </View>
             <Txt numberOfLines={1} style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>{loc?.kind === 'gps' && geoHere ? [geoHere.city, geoHere.address].filter(Boolean).join(', ') : locLabel}</Txt>
           </Pressable>
         ) : (
           <View style={{ flex: 1 }}>
-            <Txt w="bold" style={{ fontSize: 20 }}>{tt('Welcome')}</Txt>
+            <Txt w="bold" style={{ fontSize: 26, letterSpacing: -0.5 }}>{tt('Welcome')}</Txt>
             <Pressable onPress={() => setCityPage(true)} hitSlop={{ top: 8, bottom: 8, right: 16 }} accessibilityRole="button" accessibilityLabel={tt('Location: {where}. Change', { where: locLabel })} style={s.loc}>
               <MapPin size={14} color={colors.sub} />
               <Txt style={{ color: colors.sub, fontSize: 13 }}>{locLabel}</Txt>

@@ -308,9 +308,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
-  sheet: { marginTop: -24, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: PAGE_BG, paddingTop: 16 },
+  sheet: { marginTop: -24, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: PAGE_BG, paddingTop: 16 },
   cards: { paddingHorizontal: 16, gap: 12 },
-  card: { backgroundColor: colors.white, borderRadius: 16, padding: 16, gap: 8 },
+  card: { backgroundColor: colors.white, borderRadius: 26, padding: 18, gap: 8, shadowColor: '#46230A', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   cardTitle: { fontSize: 18, color: colors.ink },
   body: { fontSize: 15, lineHeight: 22, color: colors.heading },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },

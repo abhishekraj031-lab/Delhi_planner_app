@@ -25,52 +25,50 @@ export function statusText(p: Place, day: number, today: Date | null) {
   return { text: st.label, muted: false, unverified: false };
 }
 
-/** Airbnb-style listing: big rounded photo, badge on the photo, plain text lines underneath. */
+/** Premium listing: one big rounded photo, with the details on a smoked-glass panel at the bottom of the photo. */
 function PlaceCardBase({ place, km, day, today, saved, onOpen, onToggleSave }: Props) {
   const fee = formatFee(place, day);
   const s = statusText(place, day, today);
   const metro = place.metro ? place.metro.split(' (')[0] : null;
+  const free = fee === tr('Free');
   return (
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${place.name}. ${s.text}`} style={st.card}>
-      <View>
-        <PlaceVisual place={place} height={184} radius={{ borderRadius: 20 }} />
+      <View style={st.photo}>
+        <PlaceVisual place={place} height={272} radius={{ borderRadius: 28 }} />
         <Glass tone="dark" radius={16} intensity={30} style={st.badge}>
+          <View style={[st.dot, { backgroundColor: s.muted ? '#C9C2BC' : '#7CE0A0' }]} />
           <Txt w="semi" style={{ fontSize: 12, color: colors.white }}>{s.text}</Txt>
           {s.unverified ? <Unverified /> : null}
         </Glass>
-        <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button"
+        <Pressable onPress={onToggleSave} hitSlop={10} accessibilityRole="button"
           accessibilityLabel={saved ? tr('Remove {name} from saved', { name: place.name }) : tr('Save {name}', { name: place.name })} style={st.heart}>
           <Glass tone="dark" radius={22} intensity={30} style={st.heartGlass}>
             <Heart size={22} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'transparent'} strokeWidth={2} />
           </Glass>
         </Pressable>
-        <View style={st.feeOn} pointerEvents="none">
-  {fee ? (
-    <View style={[st.fee, fee === tr('Free') && st.feeFree]}>
-      {fee === tr('Free')
-        ? <Txt w="bold" style={{ fontSize: 15, color: colors.ink }}>{tr('Free entry')}</Txt>
-        : <><Txt w="bold" style={{ fontSize: 17, color: colors.ink }}>{fee}</Txt><Txt style={{ fontSize: 12, color: colors.ink }}> {tr('entry fee')}</Txt></>}
-      {place.price.unverified ? <Unverified /> : null}
-    </View>
-  ) : <View style={st.feeNone}><Txt style={{ fontSize: 12, color: colors.sub }}>{tr('Fee not available')}</Txt></View>}
-        </View>
-      </View>
-      <View style={st.text}>
-        <View style={st.titleRow}>
-          <Txt w="semi" style={{ fontSize: 16, lineHeight: 22, flex: 1 }} numberOfLines={1}>{place.name}</Txt>
-        </View>
-        <View style={st.metaRow}>
-          {place.rating ? (
-            <View style={st.rate} accessible accessibilityLabel={tr('Google rating {score} out of 5, {count} reviews', { score: place.rating.score.toFixed(1), count: formatCount(place.rating.count) })}>
-              <Star size={13} color={colors.ink} fill={colors.ink} strokeWidth={2} />
-              <Txt w="semi" style={{ fontSize: 14, lineHeight: 18, color: colors.ink }}>{place.rating.score.toFixed(1)}</Txt>
-              <Txt style={st.grey}>({formatCount(place.rating.count)})</Txt>
-            </View>
-          ) : null}
-          <Txt style={[st.grey, { flex: 1 }]} numberOfLines={1}>
-            {[place.area, km != null ? formatAway(km) : null, metro ? tr('{station} metro', { station: metro }) : null].filter(Boolean).join(' · ')}
-          </Txt>
-        </View>
+        <Glass tone="dark" radius={22} intensity={40} style={st.panel}>
+          <View style={st.titleRow}>
+            <Txt w="bold" style={st.name} numberOfLines={1}>{place.name}</Txt>
+            {fee ? (
+              <View style={st.fee}>
+                <Txt w="bold" style={{ fontSize: 13, color: colors.white }}>{free ? tr('Free entry') : `${fee} ${tr('entry fee')}`}</Txt>
+                {place.price.unverified ? <Unverified /> : null}
+              </View>
+            ) : <Txt style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)' }}>{tr('Fee not available')}</Txt>}
+          </View>
+          <View style={st.metaRow}>
+            {place.rating ? (
+              <View style={st.rate} accessible accessibilityLabel={tr('Google rating {score} out of 5, {count} reviews', { score: place.rating.score.toFixed(1), count: formatCount(place.rating.count) })}>
+                <Star size={13} color="#FFC857" fill="#FFC857" strokeWidth={2} />
+                <Txt w="bold" style={{ fontSize: 13, color: colors.white }}>{place.rating.score.toFixed(1)}</Txt>
+                <Txt style={st.light}>({formatCount(place.rating.count)})</Txt>
+              </View>
+            ) : null}
+            <Txt style={[st.light, { flex: 1 }]} numberOfLines={1}>
+              {[place.area, km != null ? formatAway(km) : null, metro ? tr('{station} metro', { station: metro }) : null].filter(Boolean).join(' · ')}
+            </Txt>
+          </View>
+        </Glass>
       </View>
     </Pressable>
   );
@@ -78,17 +76,17 @@ function PlaceCardBase({ place, km, day, today, saved, onOpen, onToggleSave }: P
 export const PlaceCard = React.memo(PlaceCardBase);
 
 const st = StyleSheet.create({
-  card: { marginHorizontal: 16, marginTop: 12, marginBottom: 16 },
+  card: { marginHorizontal: 16, marginTop: 6, marginBottom: 18 },
+  photo: { borderRadius: 28, shadowColor: '#46230A', shadowOpacity: 0.2, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 6 },
   heart: { position: 'absolute', top: 10, right: 10 },
   heartGlass: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', maxWidth: '75%', minHeight: 32, paddingHorizontal: 12, paddingVertical: 4 },
-  text: { marginTop: 6, gap: 0 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  feeOn: { position: 'absolute', right: 12, bottom: 12 },
-  fee: { flexDirection: 'row', minHeight: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: colors.white, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
-  feeFree: {},
-  feeNone: { minHeight: 30, paddingHorizontal: 12, borderRadius: 15, backgroundColor: colors.white, justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
-  grey: { color: colors.sub, fontSize: 14, lineHeight: 18 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 },
+  badge: { position: 'absolute', top: 14, left: 14, flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '72%', minHeight: 32, paddingHorizontal: 12, paddingVertical: 4 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  panel: { position: 'absolute', left: 10, right: 10, bottom: 10, paddingHorizontal: 16, paddingVertical: 12, gap: 5 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  name: { flex: 1, fontSize: 20, lineHeight: 26, color: colors.white, letterSpacing: -0.2 },
+  fee: { flexDirection: 'row', alignItems: 'center', minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: colors.primaryText },
+  light: { color: 'rgba(255,255,255,0.88)', fontSize: 13, lineHeight: 18 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rate: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });
