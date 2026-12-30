@@ -287,6 +287,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
             ) : null}
           </View>
 
+          {/* Title, tabs and content all sit in one rounded white frame */}
+          <View style={[s.frame, { backgroundColor: panel }]}>
+
           <View style={s.title}>
             <Txt w="bold" style={s.kicker}>{`${tr(p.category)} · ${areaLabel(p)}`.toUpperCase()}</Txt>
             <Txt w="bold" style={s.name}>{p.name}</Txt>
@@ -295,9 +298,6 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               {p.rating ? <View style={s.meta}><Star size={14} color="#E9A100" fill="#E9A100" strokeWidth={1.5} /><Txt w="semi" style={s.metaTxt}>{p.rating.score.toFixed(1)}</Txt></View> : null}
             </View>
           </View>
-
-          {/* Everything under the title sits in one rounded white frame */}
-          <View style={[s.frame, { backgroundColor: panel }]}>
           <Tabs items={tabs} active={tab} onPick={setTab} />
 
           <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
@@ -444,12 +444,12 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
-  title: { paddingHorizontal: 22, marginTop: -84 },
+  title: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
   kicker: { fontSize: 12, letterSpacing: 1.4, color: colors.sub },
   name: { fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: colors.heading, marginTop: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaTxt: { fontSize: 14, color: colors.text },
-  frame: { marginTop: 14, marginHorizontal: 10, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: colors.line, minHeight: 420, shadowColor: '#46230A', shadowOpacity: 0.08, shadowRadius: 22, shadowOffset: { width: 0, height: 8 } },
+  frame: { marginTop: -56, marginHorizontal: 10, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: colors.line, minHeight: 420, shadowColor: '#46230A', shadowOpacity: 0.08, shadowRadius: 22, shadowOffset: { width: 0, height: 8 } },
   tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2, borderRadius: 27, backgroundColor: 'rgba(70,35,10,0.06)' },
   tab: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   tabOn: { backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderColor: 'rgba(70,35,10,0.08)', shadowColor: '#46230A', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
