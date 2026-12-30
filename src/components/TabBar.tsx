@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme';
 import { tr } from '../i18n';
 import { Txt } from './ui';
+import { Glass } from './Glass';
 
 export type TabKey = 'home' | 'wall' | 'favourites' | 'profile';
 const TABS: { key: TabKey; label: string; Icon: React.ComponentType<{ size?: number; color?: string }> }[] = [
@@ -46,16 +47,19 @@ function TabItem({ on, label, Icon, onPress }: { on: boolean; label: string; alw
 export function TabBar({ tab, onChange }: { tab: TabKey; onChange: (t: TabKey) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 12) + 12 }]}>
-      {TABS.map(({ key, label, Icon }) => (
-        <TabItem key={key} on={tab === key} label={label} Icon={Icon} onPress={() => onChange(key)} />
-      ))}
+    <View pointerEvents="box-none" style={[s.float, { bottom: Math.max(insets.bottom, 10) + 10 }]}>
+      <Glass radius={34} style={s.bar}>
+        {TABS.map(({ key, label, Icon }) => (
+          <TabItem key={key} on={tab === key} label={label} Icon={Icon} onPress={() => onChange(key)} />
+        ))}
+      </Glass>
     </View>
   );
 }
 const s = StyleSheet.create({
-  bar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingTop: 12, paddingHorizontal: 8, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.fill },
-  tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' },
+  float: { position: 'absolute', left: 16, right: 16 },
+  bar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', height: 68, paddingHorizontal: 8 },
+  tab: { minHeight: 52, paddingHorizontal: 16, borderRadius: 26, justifyContent: 'center' },
   content: { flexDirection: 'row', alignItems: 'center', zIndex: 1 },
-  pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: colors.primary, zIndex: 0 },
+  pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 26, backgroundColor: colors.primaryText, zIndex: 0 },
 });

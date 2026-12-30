@@ -43,6 +43,7 @@ import { PlaceCard } from './src/components/PlaceCard';
 import { PlaceDetail } from './src/components/PlaceDetail';
 import { CatIcon } from './src/components/CatIcon';
 import { TabBar, TabKey } from './src/components/TabBar';
+import { Glass, TAB_BAR_SPACE } from './src/components/Glass';
 import { ProfileScreen, initialOf } from './src/components/ProfileScreen';
 import { EmptyState } from './src/components/EmptyState';
 import { LoginScreen } from './src/components/LoginScreen';
@@ -283,7 +284,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
             <Txt w="bold" style={{ fontSize: 20 }}>{tt('Favourites')}</Txt>
             <Txt style={{ color: colors.sub, fontSize: 13 }}>{favRows.length === 1 ? tt('1 saved place') : tt('{n} saved places', { n: favRows.length })}{loc ? tt(', nearest first') : ''}</Txt>
           </View>
-          <FlatList data={favRows} extraData={lang} keyExtractor={(r) => r.place.id} contentContainerStyle={{ paddingBottom: 12 }}
+          <FlatList data={favRows} extraData={lang} keyExtractor={(r) => r.place.id} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 12 }}
             renderItem={({ item }) => (
               <PlaceCard place={item.place} km={item.km} day={day} today={today} saved onOpen={() => setOpenId(item.place.id)} onToggleSave={() => toggleSave(item.place.id)} />
             )} />
@@ -346,7 +347,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
       </View>
       </Animated.View>
       <View style={s.searchRow}>
-        <View style={s.search}>
+        <Glass radius={26} style={s.search}>
           <Search size={20} color={colors.text} />
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <TextInput value={query} onChangeText={setQuery} placeholder="" accessibilityLabel={tt('Search places')} returnKeyType="search" style={[s.input, { fontFamily: fontFor('regular') }]} />
@@ -355,9 +356,9 @@ function Home({ splashing = false }: { splashing?: boolean }) {
           <Pressable ref={aiRef} onPress={() => { setShowVoice(true); voiceRef.current?.startNow(); }} hitSlop={{ top: 6, bottom: 6, left: 6, right: 8 }} accessibilityRole="button" accessibilityLabel={tt(`Ask the ${cityInfo.name} assistant`)} style={({ pressed }) => [s.mic, { opacity: pressed ? 0.8 : 1 }]}>
             <SpeakingBars size={24} />
           </Pressable>
-        </View>
+        </Glass>
         <Pressable onPress={() => setShowFilters(true)} accessibilityRole="button" accessibilityLabel={tt('Filters')} style={s.filter}>
-          <SlidersHorizontal size={24} color={colors.ink} />
+          <SlidersHorizontal size={24} color={colors.white} />
         </Pressable>
       </View>
       <View style={{ flexGrow: 0 }}>
@@ -382,7 +383,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
       {info.hint ? <Txt style={s.hint}>{info.hint}</Txt> : null}
       {rows.length === 0 && tags.length ? <Txt style={s.hint}>{tt('{n} places match. Places with unknown opening days, prices or hours are left out of those filters.', { n: rows.length })}</Txt> : null}
       <FadeSlide k={query ? 'search' : String(category)} style={{ flex: 1 }}>
-      <FlatList data={rows} extraData={lang} keyExtractor={(r) => r.place.id} style={{ backgroundColor: colors.white }} contentContainerStyle={{ paddingBottom: 24 }}
+      <FlatList data={rows} extraData={lang} keyExtractor={(r) => r.place.id} style={{ backgroundColor: colors.white }} contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + 24 }}
         initialNumToRender={6} windowSize={7} keyboardShouldPersistTaps="handled" onScroll={onListScroll} scrollEventThrottle={16}
         ListEmptyComponent={<Txt style={s.empty}>{tt('Nothing here yet. More places are coming soon — try another category or clear the filters.')}</Txt>}
         renderItem={({ item }) => (
@@ -466,11 +467,11 @@ const s = StyleSheet.create({
   plan: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white },
   loc: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
     searchRow: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 16 },
-  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 16, borderRadius: 26, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  search: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 16 },
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: '#333232', paddingVertical: 8 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   mic: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  filter: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  filter: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primaryText, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primaryText, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   chips: { paddingHorizontal: 4, paddingTop: 8, borderBottomWidth: 0 },
   hint: { color: colors.sub, fontSize: 12, marginHorizontal: 16, marginTop: 8 },
   tagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, flexGrow: 0 },

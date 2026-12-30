@@ -10,6 +10,7 @@ import { formatCount } from '../lib/rating';
 import { Txt, Unverified } from './ui';
 import { clock, tr } from '../i18n';
 import { PlaceVisual } from './Visual';
+import { Glass } from './Glass';
 
 type Props = { place: Place; km: number | null; day: number; today: Date | null; saved: boolean; onOpen: () => void; onToggleSave: () => void };
 
@@ -33,13 +34,15 @@ function PlaceCardBase({ place, km, day, today, saved, onOpen, onToggleSave }: P
     <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${place.name}. ${s.text}`} style={st.card}>
       <View>
         <PlaceVisual place={place} height={184} radius={{ borderRadius: 20 }} />
-        <View style={st.badge}>
-          <Txt w="semi" style={{ fontSize: 12, color: s.muted ? colors.sub : colors.ink }}>{s.text}</Txt>
+        <Glass tone="dark" radius={16} intensity={30} style={st.badge}>
+          <Txt w="semi" style={{ fontSize: 12, color: colors.white }}>{s.text}</Txt>
           {s.unverified ? <Unverified /> : null}
-        </View>
+        </Glass>
         <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button"
           accessibilityLabel={saved ? tr('Remove {name} from saved', { name: place.name }) : tr('Save {name}', { name: place.name })} style={st.heart}>
-          <Heart size={28} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'rgba(0,0,0,0.35)'} strokeWidth={2} />
+          <Glass tone="dark" radius={22} intensity={30} style={st.heartGlass}>
+            <Heart size={22} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'transparent'} strokeWidth={2} />
+          </Glass>
         </Pressable>
         <View style={st.feeOn} pointerEvents="none">
   {fee ? (
@@ -76,8 +79,9 @@ export const PlaceCard = React.memo(PlaceCardBase);
 
 const st = StyleSheet.create({
   card: { marginHorizontal: 16, marginTop: 12, marginBottom: 16 },
-  heart: { position: 'absolute', top: 12, right: 12 },
-  badge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', maxWidth: '75%', minHeight: 28, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
+  heart: { position: 'absolute', top: 10, right: 10 },
+  heartGlass: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 12, left: 12, flexDirection: 'row', alignItems: 'center', maxWidth: '75%', minHeight: 32, paddingHorizontal: 12, paddingVertical: 4 },
   text: { marginTop: 6, gap: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   feeOn: { position: 'absolute', right: 12, bottom: 12 },

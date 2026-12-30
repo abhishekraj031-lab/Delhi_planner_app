@@ -21,6 +21,7 @@ import { inFrame, post, useBarOverlay } from '../lib/bridge';
 import { shareText } from '../lib/wall';
 import { setTopBarColor, topEdgeColor } from '../lib/photo';
 import { ShareSheet } from './ShareSheet';
+import { Glass } from './Glass';
 
 type Nearby = { place: Place; km: number };
 type Props = { place: Place | null; km: number | null; loc: Coords | null; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void; day: number; today: Date | null; saved: boolean; nearby: Nearby[]; onOpenPlace: (id: string) => void; onClose: () => void; onToggleSave: () => void };
@@ -61,7 +62,7 @@ function Row({ label, value, unverified }: { label: string; value: string; unver
   );
 }
 const CircleBtn = ({ children, onPress, label, side, top }: { children: React.ReactNode; onPress: () => void; label: string; side: 'left' | 'right'; top: number }) => (
-  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={[s.circle, { top, [side]: 16 }]}>{children}</Pressable>
+  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={[s.circle, { top, [side]: 16 }]}><Glass tone="dark" radius={22} intensity={30} style={s.circleIn}>{children}</Glass></Pressable>
 );
 
 export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, today, saved, nearby, onOpenPlace, onClose, onToggleSave }: Props) {
@@ -121,7 +122,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   return (
     <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: PAGE_BG }}>
-        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
           {/* Photos */}
           <View style={{ height: HERO_H, backgroundColor: '#e9e9ef' }}>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} scrollEnabled={slides > 1}>
@@ -276,16 +277,17 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
           </View>
         </ScrollView>
 
-        <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.ink} /></CircleBtn>
+        <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.white} /></CircleBtn>
         {/* Same heart as on the home cards: bare, white with a soft dark fill, top right of the photo. */}
-        <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button" accessibilityLabel={saved ? tr('Remove from saved') : tr('Save place')} style={{ position: 'absolute', top: top + 8, right: 16 }}>
-          <Heart size={28} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'rgba(0,0,0,0.35)'} strokeWidth={2} />
+        <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button" accessibilityLabel={saved ? tr('Remove from saved') : tr('Save place')} style={{ position: 'absolute', top: top, right: 16 }}>
+          <Glass tone="dark" radius={22} intensity={30} style={s.circleIn}><Heart size={22} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'transparent'} strokeWidth={2} /></Glass>
         </Pressable>
 
         <ShareSheet text={shareMsg} onClose={() => setShareMsg(null)} />
 
         {/* Bottom bar */}
-        <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+        <View pointerEvents="box-none" style={[s.barWrap, { bottom: Math.max(insets.bottom, 10) + 8 }]}>
+        <Glass radius={36} style={s.bar}>
           <View style={{ flexShrink: 1 }}>
             <Txt style={{ fontSize: 12, color: colors.sub }}>{tr('Entry fee')}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -298,6 +300,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               ? <View style={{ flex: 1 }}><Button label={tr('Book tickets')} url={p.bookUrl} onPress={() => Linking.openURL(p.bookUrl as string)} /></View>
               : <View style={{ flex: 1 }}><Button label={tr('Directions')} url={directionsUrl(p)} onPress={() => Linking.openURL(directionsUrl(p))} /></View>}
           </View>
+        </Glass>
         </View>
       </View>
     </Modal>
@@ -317,9 +320,11 @@ const s = StyleSheet.create({
   tip: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 9 },
   note: { backgroundColor: '#fef3c7', borderRadius: 10, padding: 10, marginTop: 4 },
-  circle: { position: 'absolute', width: 44, height: 44, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
+  circle: { position: 'absolute', width: 44, height: 44 },
+  circleIn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   dots: { position: 'absolute', bottom: 36, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.6)' },
   dotOn: { backgroundColor: colors.white, width: 9, height: 9, borderRadius: 5 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingTop: 12, paddingHorizontal: 16, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.line },
+  barWrap: { position: 'absolute', left: 16, right: 16 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8, paddingLeft: 20, paddingRight: 8 },
 });
