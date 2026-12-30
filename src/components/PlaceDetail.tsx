@@ -129,12 +129,9 @@ function Fold({ title, hint, children }: { title: string; hint?: string; childre
 }
 function Tile({ icon, label, value, dot }: { icon?: React.ReactNode; label: string; value: string; dot?: string }) {
   return (
-    <View style={s.tile}>
-      <Txt w="semi" style={{ fontSize: 12, color: L.sub }}>{label}</Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        {dot ? <View style={[s.dotMark, { backgroundColor: dot }]} /> : icon}
-        <Txt w="bold" numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, color: L.text, flex: 1 }}>{value}</Txt>
-      </View>
+    <View style={s.tile} accessible accessibilityLabel={`${label}: ${value}`}>
+      {dot ? <View style={[s.dotMark, { backgroundColor: dot }]} /> : icon}
+      <Txt w="semi" numberOfLines={1} style={{ fontSize: 13, color: L.text, flexShrink: 1 }}>{value}</Txt>
     </View>
   );
 }
@@ -306,9 +303,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
                 <View style={s.tiles}>
                   {stText.text ? <Tile label={tr('Today')} value={stText.text} dot={DOT[st.kind]} /> : null}
-                  {p.duration ? <Tile label={tr('Visit')} value={p.duration} icon={<Clock size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
-                  {p.metro && !p.metroUnverified ? <Tile label={tr('Metro')} value={p.metro.replace(/\s*\(.*\)$/, '')} icon={<TrainFront size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
-                  {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={16} color="#16a34a" strokeWidth={2.2} />} /> : null}
+                  {p.duration ? <Tile label={tr('Visit')} value={p.duration} icon={<Clock size={15} color={L.sub} strokeWidth={2.2} />} /> : null}
+                  {p.metro && !p.metroUnverified ? <Tile label={tr('Metro')} value={p.metro.replace(/\s*\(.*\)$/, '')} icon={<TrainFront size={15} color={L.sub} strokeWidth={2.2} />} /> : null}
+                  {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={15} color="#16a34a" strokeWidth={2.2} />} /> : null}
                 </View>
                 {nearby.length ? (
                   <View style={{ gap: 12 }}>
@@ -457,7 +454,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: { flexGrow: 1, flexBasis: 130, minHeight: 66, borderRadius: 18, padding: 12, gap: 6, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
+  tile: { height: 38, maxWidth: '100%', paddingHorizontal: 13, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
   fold: { borderTopWidth: 1, borderTopColor: L.line },
   foldHead: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
