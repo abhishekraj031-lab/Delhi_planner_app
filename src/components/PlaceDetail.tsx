@@ -53,6 +53,12 @@ function tintFor(p: Place): string {
   const ch = (v: number) => Math.round(v * 0.22).toString(16).padStart(2, '0');
   return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 }
+/** A shade lighter than a colour: mixes in a little white. */
+function lift(hex: string, amount: number) {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16);
+  const ch = (v: number) => Math.round(v + (255 - v) * amount).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
 /** Melts the bottom of the photo into the page colour: many thin strips whose opacity rises on a smooth curve. */
 function Fade({ color, height }: { color: string; height: number }) {
   const strip = 3; // whole pixels, no overlap, so no seams show between strips
@@ -181,6 +187,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   useEffect(() => { setPage(0); setTab('about'); setMode('online'); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
   const p = place;
   const bg = useMemo(() => (p ? tintFor(p) : '#2b2623'), [p?.id]);
+  const panel = useMemo(() => lift(bg, 0.08), [bg]);
   if (!p) return null;
 
   // One photo per place today. Add more entries here later and the swipe + dots appear automatically.
@@ -247,11 +254,11 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
             </View>
           </View>
 
-          <View style={{ marginTop: -56, paddingHorizontal: 16 }}>
-            <Tabs items={tabs} active={tab} onPick={setTab} />
-          </View>
+          {/* Everything under the title sits in one rounded frame, a shade lighter than the page */}
+          <View style={[s.frame, { backgroundColor: panel }]}>
+          <Tabs items={tabs} active={tab} onPick={setTab} />
 
-          <View style={{ paddingHorizontal: 20 }}>
+          <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
             {tab === 'about' ? (
               <>
                 <Sect title={tr('About')}>
@@ -297,8 +304,8 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 {nearby.length ? (
                   <Sect title={tr('Nearby places')}>
                     <Txt style={{ fontSize: 13, color: L.sub }}>{tr('Close by, so you can visit more than one in a day.')}</Txt>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }} style={{ marginHorizontal: -20 }}>
-                      <View style={{ width: 8 }} />
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }} style={{ marginHorizontal: -18 }}>
+                      <View style={{ width: 6 }} />
                       {nearby.map(({ place: n, km: d }) => (
                         <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
                           <View style={{ borderRadius: 14, overflow: 'hidden' }}><PlaceVisual place={n} height={84} radius={{}} /></View>
@@ -363,7 +370,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   </View>
                 ) : null}
                 {shownTickets.length
-                  ? shownTickets.map((t) => <TicketCard key={t.label} label={t.name} sub={t.mode ? (t.mode === 'online' ? tr('Online price') : tr('Counter price')) : undefined} value={t.value} unverified={t.unverified} bg={bg} />)
+                  ? shownTickets.map((t) => <TicketCard key={t.label} label={t.name} sub={t.mode ? (t.mode === 'online' ? tr('Online price') : tr('Counter price')) : undefined} value={t.value} unverified={t.unverified} bg={panel} />)
                   : <NotAvailable size={15} />}
               </Sect>
             ) : null}
@@ -373,6 +380,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 <View style={s.whitePanel}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
               </Sect>
             ) : null}
+          </View>
           </View>
         </ScrollView>
 
@@ -414,6 +422,7 @@ const s = StyleSheet.create({
   name: { fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: '#fff', marginTop: 4, textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 14 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   metaTxt: { fontSize: 14, color: '#fff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 8 },
+  frame: { marginTop: -60, marginHorizontal: 10, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', minHeight: 420 },
   tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2 },
   tab: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   tabOn: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
