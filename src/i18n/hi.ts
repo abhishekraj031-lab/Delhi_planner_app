@@ -655,4 +655,7 @@ export const HI: Record<string, string> = {
   "Counter price": "काउंटर पर कीमत",
   "Online price": "ऑनलाइन कीमत",
   "Not verified": "पुष्टि नहीं हुई",
+  "Visit": "घूमने का समय",
+  "Kids": "बच्चे",
+  "Sources and corrections": "स्रोत और सुधार",
 };

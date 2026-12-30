@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Baby, ChevronLeft, Clock, Info, MapPin, Navigation, Share2, Star, Ticket } from 'lucide-react-native';
+import { Baby, ChevronDown, ChevronLeft, Clock, Info, MapPin, Navigation, Share2, Star, Ticket, TrainFront } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Coords, Place } from '../types';
 import { colors } from '../theme';
@@ -107,6 +107,33 @@ function Sect({ title, children, gap = 8 }: { title?: string; children: React.Re
     <View style={{ paddingTop: 18, gap }}>
       {title ? <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{title}</Txt> : null}
       {children}
+    </View>
+  );
+}
+/** One fold-out row: title (and a short hint) always visible, the detail opens on tap. */
+function Fold({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  const [on, setOn] = useState(false);
+  return (
+    <View style={s.fold}>
+      <Tap onPress={() => setOn(!on)} accessibilityRole="button" accessibilityState={{ expanded: on }} to={0.98} style={{}}>
+        <View style={s.foldHead}>
+          <Txt w="bold" style={{ fontSize: 16, color: L.text, flex: 1 }}>{title}</Txt>
+          {hint ? <Txt style={{ fontSize: 13, color: L.sub }}>{hint}</Txt> : null}
+          <View style={{ transform: [{ rotate: on ? '180deg' : '0deg' }] }}><ChevronDown size={20} color={L.sub} strokeWidth={2.2} /></View>
+        </View>
+      </Tap>
+      {on ? <View style={{ gap: 10, paddingBottom: 16 }}>{children}</View> : null}
+    </View>
+  );
+}
+function Tile({ icon, label, value, dot }: { icon?: React.ReactNode; label: string; value: string; dot?: string }) {
+  return (
+    <View style={s.tile}>
+      <Txt w="semi" style={{ fontSize: 12, color: L.sub }}>{label}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+        {dot ? <View style={[s.dotMark, { backgroundColor: dot }]} /> : icon}
+        <Txt w="bold" numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, color: L.text, flex: 1 }}>{value}</Txt>
+      </View>
     </View>
   );
 }
@@ -260,76 +287,63 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 
           <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
             {tab === 'about' ? (
-              <>
-                <Sect title={tr('About')}>
-                  {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
-                  <View style={s.chips}>
-                    <Chip2>
-                      <View style={[s.dotMark, { backgroundColor: DOT[st.kind] }]} />
-                      <Txt w="semi" style={s.chipTxt}>{stText.text}</Txt>
-                      {stText.unverified ? <Unverified /> : null}
-                    </Chip2>
-                    {p.duration ? <Chip2><Clock size={14} color="#fff" strokeWidth={2.2} /><Txt w="semi" style={s.chipTxt}>{tr('Typical visit: {time}', { time: p.duration })}</Txt></Chip2> : null}
-                    {p.kidsFriendly ? <Chip2><Baby size={15} color="#86EFAC" strokeWidth={2.2} /><Txt w="semi" style={s.chipTxt}>{tr('Kid-friendly')}</Txt></Chip2> : null}
-                    {facts.map((f) => <Chip2 key={f}><Txt w="semi" style={s.chipTxt}>{f}</Txt></Chip2>)}
-                  </View>
-                </Sect>
-                {p.thingsToKnow?.length ? (
-                  <Sect title={tr('Things to know')}>
-                    {p.thingsToKnow.map((t) => (
-                      <View key={t} style={s.tip}><View style={s.bullet} /><Txt style={[s.body, { flex: 1 }]}>{t}</Txt></View>
-                    ))}
-                  </Sect>
-                ) : null}
-                {p.rating ? (
-                  <Sect title={tr('Google rating')}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Txt w="bold" style={{ fontSize: 34, lineHeight: 40, color: L.text }}>{p.rating.score.toFixed(1)}</Txt>
-                      <View style={{ gap: 2 }}>
-                        <View style={{ flexDirection: 'row', gap: 2 }}>
-                          {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} color="#FFC83D" strokeWidth={2} fill={p.rating!.score >= i - 0.25 ? '#FFC83D' : 'transparent'} />)}
-                        </View>
-                        <Txt style={{ fontSize: 13, color: L.sub }}>{tr('{count} Google reviews', { count: formatCount(p.rating.count) })}</Txt>
-                      </View>
-                    </View>
-                    <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>{tr('Source: {source}. Checked {date}. Ratings change over time.', { source: p.rating.source, date: formatChecked(p.rating.checked) })}</Txt>
-                    <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(googleReviewsUrl(p))}>
-                      <Txt w="semi" style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('See reviews on Google Maps')}</Txt>
-                    </Pressable>
-                  </Sect>
-                ) : null}
-                <Sect title={tr('What’s allowed')}>
-                  {p.rules.length ? p.rules.map((r) => <Row key={r.label} label={r.label} value={r.value} />) : <NotAvailable size={15} />}
-                </Sect>
+              <View style={{ paddingTop: 20, gap: 24 }}>
+                {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
+                <View style={s.tiles}>
+                  {stText.text ? <Tile label={tr('Today')} value={stText.text} dot={DOT[st.kind]} /> : null}
+                  {p.duration ? <Tile label={tr('Visit')} value={p.duration} icon={<Clock size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
+                  {p.metro && !p.metroUnverified ? <Tile label={tr('Metro')} value={p.metro.replace(/\s*\(.*\)$/, '')} icon={<TrainFront size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
+                  {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={16} color="#86EFAC" strokeWidth={2.2} />} /> : null}
+                </View>
                 {nearby.length ? (
-                  <Sect title={tr('Nearby places')}>
-                    <Txt style={{ fontSize: 13, color: L.sub }}>{tr('Close by, so you can visit more than one in a day.')}</Txt>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }} style={{ marginHorizontal: -18 }}>
+                  <View style={{ gap: 12 }}>
+                    <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{tr('Nearby places')}</Txt>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -18 }}>
                       <View style={{ width: 6 }} />
                       {nearby.map(({ place: n, km: d }) => (
                         <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
-                          <View style={{ borderRadius: 14, overflow: 'hidden' }}><PlaceVisual place={n} height={84} radius={{}} /></View>
+                          <View style={{ borderRadius: 16, overflow: 'hidden' }}><PlaceVisual place={n} height={96} radius={{}} /></View>
                           <Txt w="semi" numberOfLines={1} style={{ fontSize: 14, color: L.text }}>{n.name}</Txt>
-                          <Txt numberOfLines={1} style={{ fontSize: 12, color: L.sub }}>{tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
-                          {getStatus(n, day).kind === 'closed' ? <Txt w="semi" numberOfLines={1} style={{ fontSize: 12, color: '#F87171' }}>{getStatus(n, day).label}</Txt> : null}
+                          <Txt numberOfLines={1} style={{ fontSize: 12, color: getStatus(n, day).kind === 'closed' ? '#F87171' : L.sub }}>{getStatus(n, day).kind === 'closed' ? getStatus(n, day).label : tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
                         </Tap>
                       ))}
-                      <View style={{ width: 8 }} />
+                      <View style={{ width: 6 }} />
                     </ScrollView>
-                  </Sect>
+                  </View>
                 ) : null}
-                <Sect>
-                  <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>
-                    {tr('Source: {source}.', { source: p.source })} {p.verifiedNote}
-                    {p.photoCredit ? `\n${tr('Photo: {credit} (Wikimedia Commons)', { credit: p.photoCredit })}` : ''}
-                    {p.duration && p.durationSource ? `\n${tr('Typical visit time is how long people usually spend here, including walking around. Source: {source}.', { source: p.durationSource })}` : ''}
-                    {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
-                  </Txt>
-                  <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
-                    <Txt style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
-                  </Pressable>
-                </Sect>
-              </>
+                <View>
+                  {p.thingsToKnow?.length ? (
+                    <Fold title={tr('Things to know')}>
+                      {p.thingsToKnow.map((t) => <View key={t} style={s.tip}><View style={s.bullet} /><Txt style={[s.body, { flex: 1 }]}>{t}</Txt></View>)}
+                    </Fold>
+                  ) : null}
+                  {p.rating ? (
+                    <Fold title={tr('Google rating')} hint={`${p.rating.score.toFixed(1)} · ${formatCount(p.rating.count)}`}>
+                      <Txt style={{ fontSize: 13, color: L.sub }}>{tr('{count} Google reviews', { count: formatCount(p.rating.count) })}</Txt>
+                      <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>{tr('Source: {source}. Checked {date}. Ratings change over time.', { source: p.rating.source, date: formatChecked(p.rating.checked) })}</Txt>
+                      <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(googleReviewsUrl(p))}>
+                        <Txt w="semi" style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('See reviews on Google Maps')}</Txt>
+                      </Pressable>
+                    </Fold>
+                  ) : null}
+                  {p.rules.length ? (
+                    <Fold title={tr('What’s allowed')}>
+                      {p.rules.map((r) => <Row key={r.label} label={r.label} value={r.value} />)}
+                    </Fold>
+                  ) : null}
+                  <Fold title={tr('Sources and corrections')}>
+                    <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>
+                      {tr('Source: {source}.', { source: p.source })} {p.verifiedNote}
+                      {p.photoCredit ? `\n${tr('Photo: {credit} (Wikimedia Commons)', { credit: p.photoCredit })}` : ''}
+                      {p.duration && p.durationSource ? `\n${tr('Typical visit time is how long people usually spend here, including walking around. Source: {source}.', { source: p.durationSource })}` : ''}
+                      {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
+                    </Txt>
+                    <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
+                      <Txt style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
+                    </Pressable>
+                  </Fold>
+                </View>
+              </View>
             ) : null}
 
             {tab === 'hours' ? (
@@ -426,9 +440,13 @@ const s = StyleSheet.create({
   tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2 },
   tab: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   tabOn: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  body: { fontSize: 15, lineHeight: 23, color: L.body },
+  body: { fontSize: 15, lineHeight: 24, color: L.body },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: { flexGrow: 1, flexBasis: 130, minHeight: 66, borderRadius: 18, padding: 12, gap: 6, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
+  fold: { borderTopWidth: 1, borderTopColor: L.line },
+  foldHead: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   chip: { minHeight: 34, paddingHorizontal: 13, borderRadius: 17, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
   chipTxt: { fontSize: 13, color: '#fff' },
