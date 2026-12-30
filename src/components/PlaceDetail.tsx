@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LayoutChangeEvent, Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Baby, ChevronLeft, Clock, Heart, Share2, Star } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Coords, Place } from '../types';
@@ -41,12 +41,27 @@ export const directionsUrl = (p: Place) =>
     : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
 
-function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+function Card({ title, children, onLayout }: { title?: string; children: React.ReactNode; onLayout?: (e: LayoutChangeEvent) => void }) {
   return (
-    <View style={s.card}>
+    <View style={s.card} onLayout={onLayout}>
       {title ? <Txt w="bold" style={s.cardTitle}>{title}</Txt> : null}
       {children}
     </View>
+  );
+}
+type NavItem = { key: string; label: string };
+function PillNav({ items, active, onPick }: { items: NavItem[]; active: string; onPick: (k: string) => void }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.navRow}>
+      {items.map((it) => {
+        const on = it.key === active;
+        return (
+          <Pressable key={it.key} onPress={() => onPick(it.key)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.navPill, on && s.navPillOn]}>
+            <Txt w={on ? 'bold' : 'semi'} style={{ fontSize: 13, color: on ? colors.white : colors.text }}>{it.label}</Txt>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 const Body = ({ children }: { children: React.ReactNode }) => <Txt style={s.body}>{children}</Txt>;
@@ -88,6 +103,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
     return () => { live = false; clearTimeout(t); setTopBarColor(null); };
   }, [!!place]);
   useEffect(() => { setPage(0); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
+  const ys = useRef<Record<string, number>>({});
+  const [activeSec, setActiveSec] = useState('about');
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => { ys.current = {}; setActiveSec('about'); setStuck(false); }, [place?.id]);
   const p = place;
   if (!p) return null;
 
@@ -109,6 +128,30 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   if (p.metro && !p.metroUnverified) facts.push(tr('Metro: {station}', { station: p.metro.replace(/\s*\(.*\)$/, '') }));
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
   const top = insets.top + 8 + (inFrame ? 53 : 0);
+  // Section pills: each section reports where it sits, tapping a pill scrolls there, scrolling lights the pill up.
+  const mark = (k: string) => (e: LayoutChangeEvent) => { ys.current[k] = e.nativeEvent.layout.y; };
+  const SHEET_Y = HERO_H - 24 + 16;
+  const navItems: NavItem[] = [
+    { key: 'about', label: tr('About') }, { key: 'hours', label: tr('Opening hours') }, { key: 'tickets', label: tr('Tickets') },
+    { key: 'getting', label: tr('Getting there') },
+    ...(p.rating ? [{ key: 'rating', label: tr('Google rating') }] : []),
+    ...(nearby.length ? [{ key: 'nearby', label: tr('Nearby places') }] : []),
+  ];
+  const NAV_H = top + 52;
+  const onMainScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    const st = y > HERO_H - NAV_H;
+    if (st !== stuck) setStuck(st);
+    let cur = navItems[0].key;
+    for (const it of navItems) { const at = ys.current[it.key]; if (at != null && SHEET_Y + at - NAV_H - 24 <= y) cur = it.key; }
+    if (cur !== activeSec) setActiveSec(cur);
+  };
+  const goTo = (k: string) => {
+    const at = ys.current[k];
+    if (at == null) return;
+    setActiveSec(k);
+    scroller.current?.scrollTo({ y: Math.max(0, SHEET_Y + at - NAV_H - 8), animated: true });
+  };
   // Message for friends and family: only facts we actually have.
   const onShare = async () => {
     const lines = [tr('Check out {name} ({area}) on Ghummakad', { name: p.name, area: p.area })];
@@ -122,7 +165,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   return (
     <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: PAGE_BG }}>
-        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
+        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} onScroll={onMainScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 120 }}>
           {/* Photos */}
           <View style={{ height: HERO_H, backgroundColor: '#e9e9ef' }}>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} scrollEnabled={slides > 1}>
@@ -175,7 +218,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 </View>
               </Card>
 
-              <Card title={tr('About')}>{p.description ? <Body>{p.description}</Body> : <NotAvailable size={15} />}</Card>
+              <View style={{ marginHorizontal: -16 }}><PillNav items={navItems} active={activeSec} onPick={goTo} /></View>
+
+              <Card title={tr('About')} onLayout={mark('about')}>{p.description ? <Body>{p.description}</Body> : <NotAvailable size={15} />}</Card>
 
               {p.thingsToKnow?.length ? (
                 <Card title={tr('Things to know')}>
@@ -185,7 +230,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 </Card>
               ) : null}
 
-              <Card title={tr('Opening hours')}>
+              <Card title={tr('Opening hours')} onLayout={mark('hours')}>
                 {p.closedDays ? (
                   <>
                     <Row label="Open" value={open.join(', ')} />
@@ -207,15 +252,15 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 {st.note ? <View style={s.note}><Txt style={{ fontSize: 14, color: colors.warn }}>{st.note}</Txt></View> : null}
               </Card>
 
-              <Card title={tr('Tickets')}>
+              <Card title={tr('Tickets')} onLayout={mark('tickets')}>
                 {p.tickets.length ? p.tickets.map((t) => <Row key={t.label} label={t.label} value={t.value} unverified={t.unverified} />) : <NotAvailable size={15} />}
               </Card>
 
 
-              <CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} />
+              <View onLayout={mark('getting')}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
 
               {p.rating ? (
-              <Card title={tr('Google rating')}>
+              <Card title={tr('Google rating')} onLayout={mark('rating')}>
                 {p.rating ? (
                   <>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -257,7 +302,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 </Pressable>
               </Card>
               {nearby.length ? (
-                <Card title={tr('Nearby places')}>
+                <Card title={tr('Nearby places')} onLayout={mark('nearby')}>
                   <Txt style={{ fontSize: 13, color: colors.sub }}>{tr('Close by, so you can visit more than one in a day.')}</Txt>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }}>
                     {nearby.map(({ place: n, km: d }) => (
@@ -277,6 +322,13 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
           </View>
         </ScrollView>
 
+        {stuck ? (
+          <View style={[s.sticky, { height: NAV_H }]}>
+            <View style={{ position: 'absolute', left: 68, right: 68, top: top + 4 }}>
+              <PillNav items={navItems} active={activeSec} onPick={goTo} />
+            </View>
+          </View>
+        ) : null}
         <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.white} /></CircleBtn>
         {/* Same heart as on the home cards: bare, white with a soft dark fill, top right of the photo. */}
         <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button" accessibilityLabel={saved ? tr('Remove from saved') : tr('Save place')} style={{ position: 'absolute', top: top, right: 16 }}>
@@ -308,6 +360,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
+  navRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 4 },
+  navPill: { minHeight: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.line },
+  navPillOn: { backgroundColor: colors.primaryText, borderColor: colors.primaryText },
+  sticky: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
   sheet: { marginTop: -24, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: PAGE_BG, paddingTop: 16 },
   cards: { paddingHorizontal: 16 },
   card: { paddingVertical: 20, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
