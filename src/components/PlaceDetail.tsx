@@ -26,7 +26,7 @@ import { Glass } from './Glass';
 type Nearby = { place: Place; km: number };
 type Props = { place: Place | null; km: number | null; loc: Coords | null; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void; day: number; today: Date | null; saved: boolean; nearby: Nearby[]; onOpenPlace: (id: string) => void; onClose: () => void; onToggleSave: () => void };
 
-const PAGE_BG = '#f4f5fa';
+const PAGE_BG = '#ffffff';
 const HERO_H = 280;
 const STATUS_TONE = {
   open: { bg: colors.fill, fg: colors.ink },
@@ -308,9 +308,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
-  sheet: { marginTop: -24, borderTopLeftRadius: 32, borderTopRightRadius: 32, backgroundColor: PAGE_BG, paddingTop: 16 },
-  cards: { paddingHorizontal: 16, gap: 12 },
-  card: { backgroundColor: colors.white, borderRadius: 26, padding: 18, gap: 8, shadowColor: '#46230A', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+  sheet: { marginTop: -24, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: PAGE_BG, paddingTop: 16 },
+  cards: { paddingHorizontal: 16 },
+  card: { paddingVertical: 20, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
   cardTitle: { fontSize: 18, color: colors.ink },
   body: { fontSize: 15, lineHeight: 22, color: colors.heading },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },

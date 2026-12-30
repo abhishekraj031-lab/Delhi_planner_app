@@ -108,7 +108,7 @@ export function CommuteCards({ place: p, km, from, day, locState, onAllowLocatio
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: 16, padding: 16, gap: 12 },
+  card: { paddingVertical: 20, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   fareBox: { backgroundColor: colors.fill, borderRadius: 12, padding: 12, gap: 4 },
