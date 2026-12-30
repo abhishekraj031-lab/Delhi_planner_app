@@ -19,6 +19,7 @@ import { CITIES } from '../data/cities';
 import { areaLabel, statusText } from './PlaceCard';
 import { clock, tr } from '../i18n';
 import { inFrame, post, useBarOverlay } from '../lib/bridge';
+import { useExtLink } from '../lib/links';
 import { shareText } from '../lib/wall';
 import { setTopBarColor, topEdgeColor } from '../lib/photo';
 import { ShareSheet } from './ShareSheet';
@@ -28,10 +29,10 @@ import { HeartButton, Tap } from './Tap';
 type Nearby = { place: Place; km: number };
 type Props = { place: Place | null; km: number | null; loc: Coords | null; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void; day: number; today: Date | null; saved: boolean; nearby: Nearby[]; onOpenPlace: (id: string) => void; onClose: () => void; onToggleSave: () => void };
 
-const HERO_H = 440;
-/** Colours for text on the dark, photo-tinted page. */
-const L = { text: '#ffffff', body: 'rgba(255,255,255,0.84)', sub: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.14)', chip: 'rgba(255,255,255,0.1)', chipLine: 'rgba(255,255,255,0.18)', link: '#FFA463' };
-const DOT: Record<string, string> = { open: '#7CE0A0', closed: '#F87171', partial: '#FBBF24', unknown: 'rgba(255,255,255,0.5)' };
+const HERO_H = 380;
+/** Colours for text on the light page. */
+const L = { text: colors.heading, body: colors.text, sub: colors.sub, line: colors.line, chip: colors.fill, chipLine: colors.line, link: colors.primaryText };
+const DOT: Record<string, string> = { open: '#7CE0A0', closed: '#dc2626', partial: '#FBBF24', unknown: '#9ca3af' };
 
 export const directionsUrl = (p: Place) =>
   Platform.OS === 'ios'
@@ -163,24 +164,35 @@ function Row({ label, value, unverified }: { label: string; value: string; unver
     </View>
   );
 }
+/** The main call to action: a round-ended orange pill, sized to its label so it sits at the right of the bar. */
+function CtaPill({ label, url, onPress }: { label: string; url: string; onPress: () => void }) {
+  const ref = useExtLink(url);
+  return (
+    <View ref={ref}>
+      <Tap onPress={onPress} accessibilityRole="link" accessibilityLabel={label} to={0.95} style={{}}>
+        <View style={s.cta}><Navigation size={19} color={colors.white} strokeWidth={2.3} /><Txt w="bold" style={{ fontSize: 16, color: colors.white }}>{label}</Txt></View>
+      </Tap>
+    </View>
+  );
+}
 type TabKey = 'about' | 'hours' | 'tickets' | 'getting';
 const TAB_ICON = { about: Info, hours: Clock, tickets: Ticket, getting: Navigation } as const;
 function Tabs({ items, active, onPick }: { items: { key: TabKey; label: string }[]; active: TabKey; onPick: (k: TabKey) => void }) {
   return (
-    <Glass tone="dark" radius={27} intensity={30} style={s.tabs}>
+    <View style={s.tabs}>
       {items.map((it) => {
         const on = it.key === active;
         const Icon = TAB_ICON[it.key];
         return (
           <Tap key={it.key} onPress={() => onPick(it.key)} accessibilityRole="tab" accessibilityLabel={it.label} accessibilityState={{ selected: on }} to={0.94} style={{ flex: on ? 1.9 : 1 }}>
             <View style={[s.tab, on && s.tabOn]}>
-              <Icon size={on ? 18 : 21} color={on ? colors.white : 'rgba(255,255,255,0.82)'} strokeWidth={2.2} />
-              {on ? <Txt w="bold" numberOfLines={1} style={{ fontSize: 13, color: colors.white }}>{it.label}</Txt> : null}
+              <Icon size={on ? 18 : 21} color={on ? colors.primary : colors.sub} strokeWidth={2.2} />
+              {on ? <Txt w="bold" numberOfLines={1} style={{ fontSize: 13, color: colors.heading }}>{it.label}</Txt> : null}
             </View>
           </Tap>
         );
       })}
-    </Glass>
+    </View>
   );
 }
 const CircleBtn = ({ children, onPress, label, side, top }: { children: React.ReactNode; onPress: () => void; label: string; side: 'left' | 'right'; top: number }) => (
@@ -213,8 +225,8 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   // Every place opens at the top, on its About tab.
   useEffect(() => { setPage(0); setTab('about'); setMode('online'); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
   const p = place;
-  const bg = useMemo(() => (p ? tintFor(p) : '#2b2623'), [p?.id]);
-  const panel = useMemo(() => lift(bg, 0.08), [bg]);
+  const bg = useMemo(() => (p ? lift(tintFor(p), 0.9) : '#f5f1ec'), [p?.id]); // pale tint of the photo's own colour
+  const panel = '#ffffff';
   if (!p) return null;
 
   // One photo per place today. Add more entries here later and the swipe + dots appear automatically.
@@ -257,13 +269,15 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
         <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
           {/* Photo, melting into the page colour */}
           <View style={{ height: HERO_H, backgroundColor: bg }}>
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} scrollEnabled={slides > 1}>
-              {(images.length ? images : [null]).map((_, i) => (
-                <View key={i} style={{ width, height: HERO_H }}>
-                  <PlaceVisual place={p} height={HERO_H} radius={{}} />
-                </View>
-              ))}
-            </ScrollView>
+            {slides > 1 ? (
+              <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll}>
+                {images.map((_, i) => (
+                  <View key={i} style={{ width, height: HERO_H }}><PlaceVisual place={p} height={HERO_H} radius={{}} /></View>
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={{ width, height: HERO_H }}><PlaceVisual place={p} height={HERO_H} radius={{}} /></View>
+            )}
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 70, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))' }} />
             <Fade color={bg} height={300} />
             {slides > 1 ? (
@@ -271,17 +285,18 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 {Array.from({ length: slides }).map((_, i) => <View key={i} style={[s.dot, i === page && s.dotOn]} />)}
               </View>
             ) : null}
-            <View pointerEvents="none" style={s.title}>
-              <Txt w="bold" style={s.kicker}>{`${tr(p.category)} · ${areaLabel(p)}`.toUpperCase()}</Txt>
-              <Txt w="bold" style={s.name}>{p.name}</Txt>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 }}>
-                {km != null ? <View style={s.meta}><MapPin size={15} color="#fff" strokeWidth={2.2} /><Txt w="semi" style={s.metaTxt}>{formatAway(km)}</Txt></View> : null}
-                {p.rating ? <View style={s.meta}><Star size={14} color="#FFC83D" fill="#FFC83D" strokeWidth={1.5} /><Txt w="semi" style={s.metaTxt}>{p.rating.score.toFixed(1)}</Txt></View> : null}
-              </View>
+          </View>
+
+          <View style={s.title}>
+            <Txt w="bold" style={s.kicker}>{`${tr(p.category)} · ${areaLabel(p)}`.toUpperCase()}</Txt>
+            <Txt w="bold" style={s.name}>{p.name}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 }}>
+              {km != null ? <View style={s.meta}><MapPin size={15} color={colors.primary} strokeWidth={2.2} /><Txt w="semi" style={s.metaTxt}>{formatAway(km)}</Txt></View> : null}
+              {p.rating ? <View style={s.meta}><Star size={14} color="#E9A100" fill="#E9A100" strokeWidth={1.5} /><Txt w="semi" style={s.metaTxt}>{p.rating.score.toFixed(1)}</Txt></View> : null}
             </View>
           </View>
 
-          {/* Everything under the title sits in one rounded frame, a shade lighter than the page */}
+          {/* Everything under the title sits in one rounded white frame */}
           <View style={[s.frame, { backgroundColor: panel }]}>
           <Tabs items={tabs} active={tab} onPick={setTab} />
 
@@ -293,7 +308,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   {stText.text ? <Tile label={tr('Today')} value={stText.text} dot={DOT[st.kind]} /> : null}
                   {p.duration ? <Tile label={tr('Visit')} value={p.duration} icon={<Clock size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
                   {p.metro && !p.metroUnverified ? <Tile label={tr('Metro')} value={p.metro.replace(/\s*\(.*\)$/, '')} icon={<TrainFront size={16} color={L.sub} strokeWidth={2.2} />} /> : null}
-                  {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={16} color="#86EFAC" strokeWidth={2.2} />} /> : null}
+                  {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={16} color="#16a34a" strokeWidth={2.2} />} /> : null}
                 </View>
                 {nearby.length ? (
                   <View style={{ gap: 12 }}>
@@ -304,7 +319,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                         <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
                           <View style={{ borderRadius: 16, overflow: 'hidden' }}><PlaceVisual place={n} height={96} radius={{}} /></View>
                           <Txt w="semi" numberOfLines={1} style={{ fontSize: 14, color: L.text }}>{n.name}</Txt>
-                          <Txt numberOfLines={1} style={{ fontSize: 12, color: getStatus(n, day).kind === 'closed' ? '#F87171' : L.sub }}>{getStatus(n, day).kind === 'closed' ? getStatus(n, day).label : tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
+                          <Txt numberOfLines={1} style={{ fontSize: 12, color: getStatus(n, day).kind === 'closed' ? '#dc2626' : L.sub }}>{getStatus(n, day).kind === 'closed' ? getStatus(n, day).label : tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
                         </Tap>
                       ))}
                       <View style={{ width: 6 }} />
@@ -376,8 +391,8 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   <View style={s.seg}>
                     {(['counter', 'online'] as const).map((m) => (
                       <Tap key={m} onPress={() => setMode(m)} accessibilityRole="button" accessibilityState={{ selected: mode === m }} to={0.96} style={{ flex: 1 }}>
-                        <View style={[s.segIn, mode === m && { backgroundColor: colors.white }]}>
-                          <Txt w={mode === m ? 'bold' : 'semi'} style={{ fontSize: 13, color: mode === m ? colors.heading : 'rgba(255,255,255,0.8)' }}>{m === 'counter' ? tr('Counter') : tr('Online')}</Txt>
+                        <View style={[s.segIn, mode === m && s.segOn]}>
+                          <Txt w={mode === m ? 'bold' : 'semi'} style={{ fontSize: 13, color: mode === m ? colors.heading : colors.sub }}>{m === 'counter' ? tr('Counter') : tr('Online')}</Txt>
                         </View>
                       </Tap>
                     ))}
@@ -410,7 +425,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 
         {/* Bottom bar */}
         <View pointerEvents="box-none" style={[s.barWrap, { bottom: Math.max(insets.bottom, 10) + 8 }]}>
-        <Glass tone="dark" radius={36} style={s.bar}>
+        <Glass radius={36} style={s.bar}>
           <View style={{ flexShrink: 1 }}>
             <Txt style={{ fontSize: 12, color: L.sub }}>{tr('Entry fee')}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -418,11 +433,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               {fee && p.price.unverified ? <Unverified /> : null}
             </View>
           </View>
-          <View style={{ flex: 1, flexDirection: 'row', gap: 8, justifyContent: 'flex-end' }}>
-            {p.bookUrl
-              ? <View style={{ flex: 1 }}><Button label={tr('Book tickets')} url={p.bookUrl} onPress={() => Linking.openURL(p.bookUrl as string)} /></View>
-              : <View style={{ flex: 1 }}><Button label={tr('Directions')} url={directionsUrl(p)} onPress={() => Linking.openURL(directionsUrl(p))} /></View>}
-          </View>
+          {p.bookUrl
+            ? <CtaPill label={tr('Book tickets')} url={p.bookUrl} onPress={() => Linking.openURL(p.bookUrl as string)} />
+            : <CtaPill label={tr('Directions')} url={directionsUrl(p)} onPress={() => Linking.openURL(directionsUrl(p))} />}
         </Glass>
         </View>
       </View>
@@ -431,15 +444,15 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
-  title: { position: 'absolute', left: 20, right: 20, bottom: 76 },
-  kicker: { fontSize: 12, letterSpacing: 1.4, color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 10 },
-  name: { fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: '#fff', marginTop: 4, textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 14 },
+  title: { paddingHorizontal: 22, marginTop: -84 },
+  kicker: { fontSize: 12, letterSpacing: 1.4, color: colors.sub },
+  name: { fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: colors.heading, marginTop: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaTxt: { fontSize: 14, color: '#fff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 8 },
-  frame: { marginTop: -60, marginHorizontal: 10, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', minHeight: 420 },
-  tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2 },
+  metaTxt: { fontSize: 14, color: colors.text },
+  frame: { marginTop: 14, marginHorizontal: 10, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: colors.line, minHeight: 420, shadowColor: '#46230A', shadowOpacity: 0.08, shadowRadius: 22, shadowOffset: { width: 0, height: 8 } },
+  tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2, borderRadius: 27, backgroundColor: 'rgba(70,35,10,0.06)' },
   tab: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
-  tabOn: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  tabOn: { backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderColor: 'rgba(70,35,10,0.08)', shadowColor: '#46230A', shadowOpacity: 0.16, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
   body: { fontSize: 15, lineHeight: 24, color: L.body },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
@@ -454,15 +467,16 @@ const s = StyleSheet.create({
   tip: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 9 },
   note: { backgroundColor: '#fef3c7', borderRadius: 10, padding: 10, marginTop: 4 },
-  ticket: { flexDirection: 'row', minHeight: 92, borderRadius: 20, backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  ticket: { flexDirection: 'row', minHeight: 92, borderRadius: 20, backgroundColor: '#FFF3E7', borderWidth: 1, borderColor: colors.primaryLine, shadowColor: '#46230A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
   perf: { width: 2, marginVertical: 14, justifyContent: 'space-between', alignItems: 'center' },
   perfDot: { width: 2, height: 5, borderRadius: 1, backgroundColor: 'rgba(70,35,10,0.28)' },
   stub: { width: 116, alignItems: 'center', justifyContent: 'center' },
-  notch: { position: 'absolute', right: 116 - 8, width: 18, height: 18, borderRadius: 9 },
+  notch: { position: 'absolute', right: 116 - 9, width: 18, height: 18, borderRadius: 9 },
   unv: { alignSelf: 'flex-start', backgroundColor: '#FFE9B8', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, marginTop: 4 },
-  seg: { flexDirection: 'row', padding: 3, borderRadius: 21, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
+  seg: { flexDirection: 'row', padding: 3, borderRadius: 21, backgroundColor: 'rgba(70,35,10,0.06)' },
+  segOn: { backgroundColor: colors.white, shadowColor: '#46230A', shadowOpacity: 0.14, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   segIn: { height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  whitePanel: { backgroundColor: colors.white, borderRadius: 26, padding: 16 },
+  whitePanel: { padding: 4 },
   circle: { position: 'absolute', width: 44, height: 44 },
   circle2: { width: 44, height: 44 },
   circleIn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
@@ -470,5 +484,6 @@ const s = StyleSheet.create({
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.6)' },
   dotOn: { backgroundColor: colors.white, width: 9, height: 9, borderRadius: 5 },
   barWrap: { position: 'absolute', left: 16, right: 16 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8, paddingLeft: 20, paddingRight: 8 },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingVertical: 8, paddingLeft: 22, paddingRight: 8 },
+  cta: { height: 56, paddingHorizontal: 26, borderRadius: 28, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.4, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
 });
