@@ -658,4 +658,5 @@ export const HI: Record<string, string> = {
   "Visit": "घूमने का समय",
   "Kids": "बच्चे",
   "Sources and corrections": "स्रोत और सुधार",
+  "Reach": "पहुँचें",
 };

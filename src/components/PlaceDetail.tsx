@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LayoutChangeEvent, Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Baby, ChevronDown, ChevronLeft, Clock, Info, MapPin, Navigation, Share2, Star, Ticket, TrainFront } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Coords, Place } from '../types';
@@ -174,7 +174,7 @@ function CtaPill({ label, url, onPress }: { label: string; url: string; onPress:
 }
 type TabKey = 'about' | 'hours' | 'tickets' | 'getting';
 const TAB_ICON = { about: Info, hours: Clock, tickets: Ticket, getting: Navigation } as const;
-function Tabs({ items, active, onPick }: { items: { key: TabKey; label: string }[]; active: TabKey; onPick: (k: TabKey) => void }) {
+function Tabs({ items, active, onPick, compact }: { items: { key: TabKey; label: string; short?: string }[]; active: TabKey; onPick: (k: TabKey) => void; compact?: boolean }) {
   return (
     <View style={s.tabs}>
       {items.map((it) => {
@@ -184,7 +184,7 @@ function Tabs({ items, active, onPick }: { items: { key: TabKey; label: string }
           <Tap key={it.key} onPress={() => onPick(it.key)} accessibilityRole="tab" accessibilityLabel={it.label} accessibilityState={{ selected: on }} to={0.94} style={{ flex: on ? 1.9 : 1 }}>
             <View style={[s.tab, on && s.tabOn]}>
               <Icon size={on ? 18 : 21} color={on ? colors.primary : colors.sub} strokeWidth={2.2} />
-              {on ? <Txt w="bold" numberOfLines={1} style={{ fontSize: 13, color: colors.heading }}>{it.label}</Txt> : null}
+              {on ? <Txt w="bold" numberOfLines={1} style={{ fontSize: 13, color: colors.heading }}>{compact ? it.short ?? it.label : it.label}</Txt> : null}
             </View>
           </Tap>
         );
@@ -201,7 +201,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   const { width } = useWindowDimensions();
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [page, setPage] = useState(0);
-  const [tab, setTab] = useState<TabKey>('about');
+  const [tab, setTab] = useState<TabKey>('about'); // the tab lit up: follows the scroll, and tapping one scrolls to its section
+  const [stuck, setStuck] = useState(false);
+  const pos = useRef({ frame: 0, tabs: 0, body: 0, about: 0, hours: 0, tickets: 0, getting: 0 });
   const [mode, setMode] = useState<'counter' | 'online'>('online');
   const scroller = useRef<any>(null);
   // Preview only: let the photo run under the phone's status bar, with no white strip above it.
@@ -220,7 +222,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
     return () => { live = false; clearTimeout(t); setTopBarColor(null); };
   }, [!!place]);
   // Every place opens at the top, on its About tab.
-  useEffect(() => { setPage(0); setTab('about'); setMode('online'); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
+  useEffect(() => { setPage(0); setTab('about'); setStuck(false); setMode('online'); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
   const p = place;
   const bg = useMemo(() => (p ? lift(tintFor(p), 0.9) : '#f5f1ec'), [p?.id]); // pale tint of the photo's own colour
   const panel = '#ffffff';
@@ -243,13 +245,28 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   if (p.metro && !p.metroUnverified) facts.push(tr('Metro: {station}', { station: p.metro.replace(/\s*\(.*\)$/, '') }));
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
   const top = insets.top + 8 + (inFrame ? 53 : 0);
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: 'about', label: tr('About') }, { key: 'hours', label: tr('Hours') }, { key: 'tickets', label: tr('Tickets') }, { key: 'getting', label: tr('Getting there') },
+  const tabs: { key: TabKey; label: string; short?: string }[] = [
+    { key: 'about', label: tr('About') }, { key: 'hours', label: tr('Hours') }, { key: 'tickets', label: tr('Tickets') }, { key: 'getting', label: tr('Getting there'), short: tr('Reach') },
   ];
   // Ticket lines: when the same fare has a counter and an online price, a switch picks which to show.
   const parsed = p.tickets.map((t) => ({ ...t, ...ticketMode(t.label) }));
   const hasModes = parsed.some((t) => t.mode === 'counter') && parsed.some((t) => t.mode === 'online');
   const shownTickets = parsed.filter((t) => !hasModes || t.mode === null || t.mode === mode);
+  const NAV_H = top + 52;
+  const mark = (k: 'frame' | 'tabs' | 'body' | TabKey) => (e: LayoutChangeEvent) => { pos.current[k] = e.nativeEvent.layout.y; };
+  const secTop = (k: TabKey) => pos.current.frame + pos.current.body + pos.current[k];
+  const onMainScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const y = e.nativeEvent.contentOffset.y;
+    const sticky = y > pos.current.frame + pos.current.tabs - NAV_H + 20;
+    if (sticky !== stuck) setStuck(sticky);
+    let cur: TabKey = 'about';
+    for (const t of tabs) if (secTop(t.key) - NAV_H - 40 <= y) cur = t.key;
+    if (cur !== tab) setTab(cur);
+  };
+  const goTo = (k: TabKey) => {
+    setTab(k);
+    scroller.current?.scrollTo({ y: Math.max(0, secTop(k) - NAV_H - 8), animated: true });
+  };
   // Message for friends and family: only facts we actually have.
   const onShare = async () => {
     const lines = [tr('Check out {name} ({area}) on Ghummakad', { name: p.name, area: p.area })];
@@ -263,7 +280,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   return (
     <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: bg }}>
-        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
+        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} onScroll={onMainScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 130 }}>
           {/* Photo, melting into the page colour */}
           <View style={{ height: HERO_H, backgroundColor: bg }}>
             {slides > 1 ? (
@@ -285,7 +302,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
           </View>
 
           {/* Title, tabs and content all sit in one rounded white frame */}
-          <View style={[s.frame, { backgroundColor: panel }]}>
+          <View style={[s.frame, { backgroundColor: panel }]} onLayout={mark('frame')}>
 
           <View style={s.title}>
             <Txt w="bold" style={s.kicker}>{`${tr(p.category)} · ${areaLabel(p)}`.toUpperCase()}</Txt>
@@ -295,10 +312,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               {p.rating ? <View style={s.meta}><Star size={14} color="#E9A100" fill="#E9A100" strokeWidth={1.5} /><Txt w="semi" style={s.metaTxt}>{p.rating.score.toFixed(1)}</Txt></View> : null}
             </View>
           </View>
-          <Tabs items={tabs} active={tab} onPick={setTab} />
+          <View onLayout={mark('tabs')}><Tabs items={tabs} active={tab} onPick={goTo} /></View>
 
-          <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
-            {tab === 'about' ? (
+          <View style={{ paddingHorizontal: 12, paddingBottom: 8 }} onLayout={mark('body')}>
+            <View onLayout={mark('about')} style={s.section}>
               <View style={{ paddingTop: 20, gap: 24 }}>
                 {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
                 <View style={s.tiles}>
@@ -356,9 +373,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   </Fold>
                 </View>
               </View>
-            ) : null}
+            </View>
+            <View style={s.divider} />
 
-            {tab === 'hours' ? (
+            <View onLayout={mark('hours')} style={s.section}>
               <Sect title={tr('Opening hours')}>
                 {p.closedDays ? (
                   <>
@@ -380,9 +398,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 ); })() : null}
                 {st.note ? <View style={s.note}><Txt style={{ fontSize: 14, color: colors.warn }}>{st.note}</Txt></View> : null}
               </Sect>
-            ) : null}
+            </View>
+            <View style={s.divider} />
 
-            {tab === 'tickets' ? (
+            <View onLayout={mark('tickets')} style={s.section}>
               <Sect title={tr('Tickets')} gap={12}>
                 {hasModes ? (
                   <View style={s.seg}>
@@ -399,22 +418,30 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   ? shownTickets.map((t) => <TicketCard key={t.label} label={t.name} sub={t.mode ? (t.mode === 'online' ? tr('Online price') : tr('Counter price')) : undefined} value={t.value} unverified={t.unverified} bg={panel} />)
                   : <NotAvailable size={15} />}
               </Sect>
-            ) : null}
+            </View>
+            <View style={s.divider} />
 
-            {tab === 'getting' ? (
+            <View onLayout={mark('getting')} style={s.section}>
               <Sect>
                 <View style={s.whitePanel}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
               </Sect>
-            ) : null}
+            </View>
           </View>
           </View>
         </ScrollView>
 
+        {stuck ? (
+          <View style={[s.sticky, { height: NAV_H }]}>
+            <View style={{ position: 'absolute', left: 70, right: 70, top: top - 5 }}><Tabs items={tabs} active={tab} onPick={goTo} compact /></View>
+          </View>
+        ) : null}
         <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.white} /></CircleBtn>
         <View style={{ position: 'absolute', top, right: 16, flexDirection: 'row', gap: 10 }}>
+          {stuck ? null : (
           <Tap onPress={onShare} hitSlop={4} accessibilityRole="button" accessibilityLabel={tr('Share')} style={s.circle2}>
             <Glass tone="dark" radius={22} intensity={30} style={s.circleIn}><Share2 size={20} color={colors.white} strokeWidth={2.2} /></Glass>
           </Tap>
+          )}
           <HeartButton saved={saved} onPress={onToggleSave} label={saved ? tr('Remove from saved') : tr('Save place')} />
         </View>
 
@@ -453,6 +480,9 @@ const s = StyleSheet.create({
   body: { fontSize: 15, lineHeight: 24, color: L.body },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
+  sticky: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: 'rgba(255,255,255,0.96)', borderBottomWidth: 1, borderBottomColor: colors.line },
+  section: { paddingTop: 4 },
+  divider: { height: 1, backgroundColor: L.line, marginTop: 26, marginBottom: 6 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   tile: { height: 38, maxWidth: '100%', paddingHorizontal: 13, borderRadius: 19, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
   fold: { borderTopWidth: 1, borderTopColor: L.line },
