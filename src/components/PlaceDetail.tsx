@@ -281,7 +281,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
     <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: bg }}>
         <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} onScroll={onMainScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 130 }}>
-          {/* Photo, melting into the page colour */}
+          {/* Photo */}
           <View style={{ height: HERO_H, backgroundColor: bg }}>
             {slides > 1 ? (
               <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll}>
@@ -293,7 +293,6 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               <View style={{ width, height: HERO_H }}><PlaceVisual place={p} height={HERO_H} radius={{}} /></View>
             )}
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 70, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))' }} />
-            <Fade color={bg} height={300} />
             {slides > 1 ? (
               <View style={s.dots} pointerEvents="none">
                 {Array.from({ length: slides }).map((_, i) => <View key={i} style={[s.dot, i === page && s.dotOn]} />)}
@@ -324,22 +323,6 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   {p.metro && !p.metroUnverified ? <Tile label={tr('Metro')} value={p.metro.replace(/\s*\(.*\)$/, '')} icon={<TrainFront size={15} color={L.sub} strokeWidth={2.2} />} /> : null}
                   {p.kidsFriendly ? <Tile label={tr('Kids')} value={tr('Kid-friendly')} icon={<Baby size={15} color="#16a34a" strokeWidth={2.2} />} /> : null}
                 </View>
-                {nearby.length ? (
-                  <View style={{ gap: 12 }}>
-                    <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{tr('Nearby places')}</Txt>
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -18 }}>
-                      <View style={{ width: 6 }} />
-                      {nearby.map(({ place: n, km: d }) => (
-                        <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
-                          <View style={{ borderRadius: 16, overflow: 'hidden' }}><PlaceVisual place={n} height={96} radius={{}} /></View>
-                          <Txt w="semi" numberOfLines={1} style={{ fontSize: 14, color: L.text }}>{n.name}</Txt>
-                          <Txt numberOfLines={1} style={{ fontSize: 12, color: getStatus(n, day).kind === 'closed' ? '#dc2626' : L.sub }}>{getStatus(n, day).kind === 'closed' ? getStatus(n, day).label : tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
-                        </Tap>
-                      ))}
-                      <View style={{ width: 6 }} />
-                    </ScrollView>
-                  </View>
-                ) : null}
                 <View>
                   {p.thingsToKnow?.length ? (
                     <Fold title={tr('Things to know')}>
@@ -426,6 +409,25 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 <View style={s.whitePanel}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
               </Sect>
             </View>
+            {nearby.length ? (
+            <>
+            <View style={s.divider} />
+                  <View style={{ gap: 12 }}>
+                    <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{tr('Nearby places')}</Txt>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }} style={{ marginHorizontal: -18 }}>
+                      <View style={{ width: 6 }} />
+                      {nearby.map(({ place: n, km: d }) => (
+                        <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
+                          <View style={{ borderRadius: 16, overflow: 'hidden' }}><PlaceVisual place={n} height={96} radius={{}} /></View>
+                          <Txt w="semi" numberOfLines={1} style={{ fontSize: 14, color: L.text }}>{n.name}</Txt>
+                          <Txt numberOfLines={1} style={{ fontSize: 12, color: getStatus(n, day).kind === 'closed' ? '#dc2626' : L.sub }}>{getStatus(n, day).kind === 'closed' ? getStatus(n, day).label : tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
+                        </Tap>
+                      ))}
+                      <View style={{ width: 6 }} />
+                    </ScrollView>
+                  </View>
+                            </>
+            ) : null}
           </View>
           </View>
         </ScrollView>
