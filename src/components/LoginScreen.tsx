@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Clock, Heart, Search, Ticket, TrainFront } from 'lucide-react-native';
+import { Logo } from './Logo';
+import { Bob } from './Float3D';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEMO_OTP } from '../config';
 import { colors, fontFor } from '../theme';
@@ -44,10 +47,11 @@ export function LoginScreen({ title, hint, onSignIn }: { title: string; hint: st
   const switchTo = (m: Method) => { setMethod(m); setError(''); };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.white, paddingTop: insets.top + 12, paddingHorizontal: 16 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.white }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 140 }}>
       <Txt w="bold" style={{ fontSize: 16 }}>{title}</Txt>
+      {step === 'enter' ? <TravelHero /> : null}
       {step === 'enter' ? (
-        <View style={{ marginTop: 32, gap: 12 }}>
+        <View style={{ marginTop: 8, gap: 12 }}>
           <Txt w="bold" style={{ fontSize: 20 }}>{method === 'phone' ? tr('Log in or sign up') : tr('Continue with Google')}</Txt>
           <Txt style={{ color: colors.sub, fontSize: 14 }}>{hint} {tr('No password needed.')}</Txt>
           {method === 'phone' ? (
@@ -91,10 +95,51 @@ export function LoginScreen({ title, hint, onSignIn }: { title: string; hint: st
           <Txt style={{ color: colors.sub, fontSize: 12 }}>{tr('Demo only: enter {code}.', { code: DEMO_OTP })}</Txt>
         </View>
       )}
+    </ScrollView>
+  );
+}
+
+const Chip = ({ icon, text, style, delay }: { icon: React.ReactNode; text: string; style: object; delay: number }) => (
+  <Bob delay={delay} ms={1900 + delay} dy={7} style={[{ position: 'absolute' }, style]}>
+    <View style={s.chip}>{icon}<Txt w="semi" style={{ fontSize: 13 }}>{text}</Txt></View>
+  </Bob>
+);
+/** Shows what the app does before asking for a login: a traveller's mark with real facts floating around it, then three steps. */
+function TravelHero() {
+  return (
+    <View style={{ marginTop: 16 }}>
+      <View style={s.stage}>
+        <View style={s.glowBig} /><View style={s.glowSmall} />
+        <Bob ms={2600} dy={10}><View style={s.badge}><Logo size={88} color={colors.primary} /></View></Bob>
+        <Chip delay={0} style={{ left: 6, top: 28 }} icon={<Ticket size={15} color={colors.primary} />} text="₹40 entry" />
+        <Chip delay={500} style={{ right: 4, top: 64 }} icon={<TrainFront size={15} color={colors.primary} />} text="JLN Stadium metro" />
+        <Chip delay={900} style={{ left: 22, bottom: 18 }} icon={<Clock size={15} color={colors.primary} />} text="Sunrise – Sunset" />
+      </View>
+      <Txt w="bold" style={{ fontSize: 26, letterSpacing: -0.5, textAlign: 'center', marginTop: 4 }}>{tr('Wander smarter')}</Txt>
+      <Txt style={{ color: colors.sub, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 6 }}>{tr('Ghummakad means a wanderer. See the fee, the timings and the way there before you leave home.')}</Txt>
+      <View style={s.steps}>
+        {[[Search, 'Find places'], [Ticket, 'Know fees and timings'], [Heart, 'Save and share']].map(([Icon, label], i) => {
+          const I = Icon as typeof Search;
+          return (
+            <View key={i} style={s.step}>
+              <View style={s.stepIcon}><I size={20} color={colors.primary} /></View>
+              <Txt w="semi" style={{ fontSize: 12, textAlign: 'center', color: colors.text }}>{tr(label as string)}</Txt>
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 }
 const s = StyleSheet.create({
+  stage: { height: 220, alignItems: 'center', justifyContent: 'center' },
+  glowBig: { position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: colors.primaryTint },
+  glowSmall: { position: 'absolute', width: 140, height: 140, borderRadius: 70, backgroundColor: '#FFE8D6' },
+  badge: { width: 120, height: 120, borderRadius: 60, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#46230A', shadowOpacity: 0.18, shadowRadius: 22, shadowOffset: { width: 0, height: 12 }, elevation: 8 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, shadowColor: '#46230A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  steps: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20, marginBottom: 8, gap: 8 },
+  step: { flex: 1, alignItems: 'center', gap: 8 },
+  stepIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primaryTint, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 48, borderRadius: 10, backgroundColor: colors.fill, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#333232' },
   phoneRow: { flexDirection: 'row', gap: 8 },
   cc: { minHeight: 48, borderRadius: 10, backgroundColor: colors.fill, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },

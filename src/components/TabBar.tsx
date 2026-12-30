@@ -61,5 +61,5 @@ const s = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', height: 68, paddingHorizontal: 8 },
   tab: { minHeight: 52, paddingHorizontal: 16, borderRadius: 26, justifyContent: 'center' },
   content: { flexDirection: 'row', alignItems: 'center', zIndex: 1 },
-  pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 26, backgroundColor: colors.primaryText, zIndex: 0 },
+  pill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 26, backgroundColor: colors.primary, zIndex: 0 },
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Heart, Star } from 'lucide-react-native';
+import { Star } from 'lucide-react-native';
 import type { Place } from '../types';
 import { colors } from '../theme';
 import { getStatus } from '../lib/status';
@@ -11,6 +11,7 @@ import { Txt, Unverified } from './ui';
 import { clock, tr } from '../i18n';
 import { PlaceVisual } from './Visual';
 import { Glass } from './Glass';
+import { HeartButton } from './Tap';
 
 type Props = { place: Place; km: number | null; day: number; today: Date | null; saved: boolean; onOpen: () => void; onToggleSave: () => void };
 
@@ -40,12 +41,8 @@ function PlaceCardBase({ place, km, day, today, saved, onOpen, onToggleSave }: P
           <Txt w="semi" style={{ fontSize: 12, color: colors.white }}>{s.text}</Txt>
           {s.unverified ? <Unverified /> : null}
         </Glass>
-        <Pressable onPress={onToggleSave} hitSlop={10} accessibilityRole="button"
-          accessibilityLabel={saved ? tr('Remove {name} from saved', { name: place.name }) : tr('Save {name}', { name: place.name })} style={st.heart}>
-          <Glass tone="dark" radius={22} intensity={30} style={st.heartGlass}>
-            <Heart size={22} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'transparent'} strokeWidth={2} />
-          </Glass>
-        </Pressable>
+        <HeartButton saved={saved} onPress={onToggleSave} style={st.heart}
+          label={saved ? tr('Remove {name} from saved', { name: place.name }) : tr('Save {name}', { name: place.name })} />
         <Glass tone="dark" radius={22} intensity={40} style={st.panel}>
           <View style={st.titleRow}>
             <Txt w="bold" style={st.name} numberOfLines={1}>{place.name}</Txt>
@@ -85,7 +82,7 @@ const st = StyleSheet.create({
   panel: { position: 'absolute', left: 10, right: 10, bottom: 10, paddingHorizontal: 16, paddingVertical: 12, gap: 5 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { flex: 1, fontSize: 20, lineHeight: 26, color: colors.white, letterSpacing: -0.2 },
-  fee: { flexDirection: 'row', alignItems: 'center', minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: colors.primaryText },
+  fee: { flexDirection: 'row', alignItems: 'center', minHeight: 28, paddingHorizontal: 11, borderRadius: 14, backgroundColor: colors.primary },
   light: { color: 'rgba(255,255,255,0.88)', fontSize: 13, lineHeight: 18 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   rate: { flexDirection: 'row', alignItems: 'center', gap: 3 },

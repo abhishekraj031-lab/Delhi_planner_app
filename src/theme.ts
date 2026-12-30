@@ -1,6 +1,6 @@
 import { getLang } from './i18n';
 export const colors = {
-  ink: '#000000', sub: '#6b6464', text: '#3a3535', fill: '#fff8f1', primary: '#F2681C', primaryText: '#C0440A', primaryTint: '#FFF5EC', secondary: '#1D5FC4', secondaryTint: '#E6EEFB', secondarySoft: '#F2F7FF', primarySoft: '#FFFBF7', primaryLine: '#FFDCC2',
+  ink: '#000000', sub: '#6b6464', text: '#3a3535', fill: '#fff8f1', primary: '#F2681C', primaryText: '#F2681C', primaryTint: '#FFF5EC', secondary: '#1D5FC4', secondaryTint: '#E6EEFB', secondarySoft: '#F2F7FF', primarySoft: '#FFFBF7', primaryLine: '#FFDCC2',
   dark: '#1e1b1b', heading: '#2A1B12', line: '#f3e9de', white: '#ffffff',
   warn: '#9a5b00', unvBg: '#ece4fb', unv: '#6a3fb5', overlay: 'rgba(0,0,0,0.5)',
 };

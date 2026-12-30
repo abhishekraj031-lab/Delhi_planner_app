@@ -22,6 +22,7 @@ import { shareText } from '../lib/wall';
 import { setTopBarColor, topEdgeColor } from '../lib/photo';
 import { ShareSheet } from './ShareSheet';
 import { Glass } from './Glass';
+import { HeartButton, Tap } from './Tap';
 
 type Nearby = { place: Place; km: number };
 type Props = { place: Place | null; km: number | null; loc: Coords | null; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void; day: number; today: Date | null; saved: boolean; nearby: Nearby[]; onOpenPlace: (id: string) => void; onClose: () => void; onToggleSave: () => void };
@@ -50,6 +51,12 @@ function Card({ title, children, onLayout }: { title?: string; children: React.R
   );
 }
 type NavItem = { key: string; label: string };
+/** The photo has a dark fade at its top edge, so the browser bar takes that darker colour and the two look like one surface. */
+function darken(rgb: string, keep: number) {
+  const m = rgb.match(/\d+/g);
+  if (!m) return '#2b2623';
+  return `rgb(${m.slice(0, 3).map((n) => Math.round(Number(n) * keep)).join(', ')})`;
+}
 function PillNav({ items, active, onPick }: { items: NavItem[]; active: string; onPick: (k: string) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.navRow}>
@@ -62,6 +69,20 @@ function PillNav({ items, active, onPick }: { items: NavItem[]; active: string; 
         );
       })}
     </ScrollView>
+  );
+}
+function AboutText({ text }: { text: string }) {
+  const [more, setMore] = useState(false);
+  const long = text.length > 150; // about three lines on a phone
+  return (
+    <View>
+      <Txt style={s.body} numberOfLines={more ? undefined : 3}>{text}</Txt>
+      {long ? (
+        <Tap onPress={() => setMore(!more)} accessibilityRole="button" hitSlop={8} to={0.95} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
+          <Txt w="bold" style={{ fontSize: 14, color: colors.primaryText }}>{more ? tr('Show less') : tr('Show more')}</Txt>
+        </Tap>
+      ) : null}
+    </View>
   );
 }
 const Body = ({ children }: { children: React.ReactNode }) => <Txt style={s.body}>{children}</Txt>;
@@ -77,7 +98,7 @@ function Row({ label, value, unverified }: { label: string; value: string; unver
   );
 }
 const CircleBtn = ({ children, onPress, label, side, top }: { children: React.ReactNode; onPress: () => void; label: string; side: 'left' | 'right'; top: number }) => (
-  <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={[s.circle, { top, [side]: 16 }]}><Glass tone="dark" radius={22} intensity={30} style={s.circleIn}>{children}</Glass></Pressable>
+  <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={[s.circle, { top, [side]: 16 }]}><Glass tone="dark" radius={22} intensity={30} style={s.circleIn}>{children}</Glass></Tap>
 );
 
 export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, today, saved, nearby, onOpenPlace, onClose, onToggleSave }: Props) {
@@ -97,7 +118,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
       try {
         const els = (globalThis as any).document?.querySelectorAll(`[aria-label="Photo of ${place.name.replace(/"/g, '\\"')}"] img`);
         const uri = els && els.length ? els[els.length - 1].src : null; // the page on top is the last one drawn
-        if (uri) topEdgeColor(uri).then((c) => { if (live && c) setTopBarColor(c); });
+        if (uri) topEdgeColor(uri).then((c) => { if (live) setTopBarColor(c ? darken(c, 0.55) : '#2b2623'); });
       } catch { /* cosmetic only */ }
     }, 450);
     return () => { live = false; clearTimeout(t); setTopBarColor(null); };
@@ -175,6 +196,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                 </View>
               ))}
             </ScrollView>
+            <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 70, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))' }} />
             {slides > 1 ? (
               <View style={s.dots} pointerEvents="none">
                 {Array.from({ length: slides }).map((_, i) => <View key={i} style={[s.dot, i === page && s.dotOn]} />)}
@@ -188,11 +210,17 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
                   <Txt w="bold" style={{ flex: 1, fontSize: 24, lineHeight: 30 }}>{p.name}</Txt>
-                  <Pressable onPress={onShare} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Share')} style={({ pressed }) => ({ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                    <Share2 size={20} color={colors.ink} strokeWidth={2.2} />
-                  </Pressable>
+                  <Tap onPress={onShare} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Share')} style={{}}>
+                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}><Share2 size={20} color={colors.ink} strokeWidth={2.2} /></View>
+                  </Tap>
                 </View>
-                <Txt style={{ fontSize: 15, color: colors.sub }}>{areaLabel(p)}{km != null ? ` · ${formatAway(km)}` : ''}</Txt>
+                <Txt style={{ fontSize: 15, color: colors.sub, marginTop: -4 }}>{areaLabel(p)}{km != null ? ` · ${formatAway(km)}` : ''}</Txt>
+              </Card>
+
+              <View style={{ marginHorizontal: -16 }}><PillNav items={navItems} active={activeSec} onPick={goTo} /></View>
+
+              <Card title={tr('About')} onLayout={mark('about')}>
+                {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
                 <View style={s.chips}>
                   <View style={[s.pill, { backgroundColor: tone.bg, flexDirection: 'row', alignItems: 'center' }]}>
                     <Txt w="semi" style={{ fontSize: 13, color: tone.fg }}>{stText.text}</Txt>
@@ -217,10 +245,6 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   ))}
                 </View>
               </Card>
-
-              <View style={{ marginHorizontal: -16 }}><PillNav items={navItems} active={activeSec} onPick={goTo} /></View>
-
-              <Card title={tr('About')} onLayout={mark('about')}>{p.description ? <Body>{p.description}</Body> : <NotAvailable size={15} />}</Card>
 
               {p.thingsToKnow?.length ? (
                 <Card title={tr('Things to know')}>
@@ -298,7 +322,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
                 </Txt>
                 <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
-                  <Txt style={{ fontSize: 14, color: colors.primaryText, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
+                  <Txt style={{ fontSize: 14, color: colors.primary, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
                 </Pressable>
               </Card>
               {nearby.length ? (
@@ -330,10 +354,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
           </View>
         ) : null}
         <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.white} /></CircleBtn>
-        {/* Same heart as on the home cards: bare, white with a soft dark fill, top right of the photo. */}
-        <Pressable onPress={onToggleSave} hitSlop={14} accessibilityRole="button" accessibilityLabel={saved ? tr('Remove from saved') : tr('Save place')} style={{ position: 'absolute', top: top, right: 16 }}>
-          <Glass tone="dark" radius={22} intensity={30} style={s.circleIn}><Heart size={22} color={saved ? '#ff385c' : colors.white} fill={saved ? '#ff385c' : 'transparent'} strokeWidth={2} /></Glass>
-        </Pressable>
+        <HeartButton saved={saved} onPress={onToggleSave} style={{ position: 'absolute', top, right: 16 }} label={saved ? tr('Remove from saved') : tr('Save place')} />
 
         <ShareSheet text={shareMsg} onClose={() => setShareMsg(null)} />
 
@@ -362,7 +383,7 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 const s = StyleSheet.create({
   navRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 4 },
   navPill: { minHeight: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.line },
-  navPillOn: { backgroundColor: colors.primaryText, borderColor: colors.primaryText },
+  navPillOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   sticky: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
   sheet: { marginTop: -24, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: PAGE_BG, paddingTop: 16 },
   cards: { paddingHorizontal: 16 },

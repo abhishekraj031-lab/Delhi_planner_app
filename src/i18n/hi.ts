@@ -642,4 +642,11 @@ export const HI: Record<string, string> = {
   "₹600 (₹550 online)": "₹600 (ऑनलाइन ₹550)",
   "₹80": "₹80",
   "₹{low} to ₹{high}": "₹{low} से ₹{high}",
+  "Show more": "और देखें",
+  "Show less": "कम देखें",
+  "Wander smarter": "समझदारी से घूमिए",
+  "Ghummakad means a wanderer. See the fee, the timings and the way there before you leave home.": "घुमक्कड़ यानी घूमने वाला। घर से निकलने से पहले फीस, समय और रास्ता देख लीजिए।",
+  "Find places": "जगहें खोजें",
+  "Know fees and timings": "फीस और समय जानें",
+  "Save and share": "सेव करें और शेयर करें",
 };

@@ -13,7 +13,7 @@ export function EmptyState({ title, icon, heading, message, cta, onCta }: {
     <View style={{ flex: 1, backgroundColor: colors.white, paddingTop: insets.top + 12, paddingHorizontal: 16 }}>
       <Txt w="bold" style={{ fontSize: 16 }}>{title}</Txt>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingBottom: 48 }}>
-        <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+        <View style={{ alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
           {icon}
         </View>
         <Txt w="bold" style={{ fontSize: 18 }}>{heading}</Txt>

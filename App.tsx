@@ -44,6 +44,8 @@ import { PlaceDetail } from './src/components/PlaceDetail';
 import { CatIcon } from './src/components/CatIcon';
 import { TabBar, TabKey } from './src/components/TabBar';
 import { Glass, TAB_BAR_SPACE } from './src/components/Glass';
+import { Tap } from './src/components/Tap';
+import { Heart3D } from './src/components/Float3D';
 import { ProfileScreen, initialOf } from './src/components/ProfileScreen';
 import { EmptyState } from './src/components/EmptyState';
 import { LoginScreen } from './src/components/LoginScreen';
@@ -252,7 +254,7 @@ function Home({ splashing = false }: { splashing?: boolean }) {
   const changeTab = (t: TabKey) => { setLoginOpen(false); setSub(null); setTab(t); };
   if (tab !== 'home') {
     const t = tabs[tab];
-    const empty = { icon: <Heart size={36} color={colors.primary} />, heading: tt('Your wishlist is empty'), message: tt('Save places you want to visit and find them all here.'), cta: user ? tt('Explore places') : tt('Log in to create wishlist') };
+    const empty = { icon: <Heart3D size={72} />, heading: tt('Your wishlist is empty'), message: tt('Save places you want to visit and find them all here.'), cta: user ? tt('Explore places') : tt('Log in to create wishlist') };
     let body: React.ReactNode;
     if (!authReady) body = <View style={{ flex: 1 }} />;
     else if (tab === 'profile' && user && sub === 'bookings') {
@@ -341,9 +343,9 @@ function Home({ splashing = false }: { splashing?: boolean }) {
               <Txt w="bold" style={{ fontSize: 14, color: lang === k ? colors.white : colors.text, fontFamily: k === 'hi' ? 'NotoSansDevanagari_700Bold' : undefined }}>{lab}</Txt>
             </Pressable>))}
         </View>
-        <Pressable onPress={() => setShowNotes(true)} accessibilityRole="button" accessibilityLabel={tt('Notifications')} style={s.avatar}>
-          <Bell size={22} color={colors.ink} />
-        </Pressable>
+        <Tap onPress={() => setShowNotes(true)} accessibilityRole="button" accessibilityLabel={tt('Notifications')} style={{}}>
+          <View style={s.avatar}><Bell size={22} color={colors.ink} /></View>
+        </Tap>
       </View>
       </Animated.View>
       <View style={s.searchRow}>
@@ -357,9 +359,9 @@ function Home({ splashing = false }: { splashing?: boolean }) {
             <SpeakingBars size={24} />
           </Pressable>
         </Glass>
-        <Pressable onPress={() => setShowFilters(true)} accessibilityRole="button" accessibilityLabel={tt('Filters')} style={s.filter}>
-          <SlidersHorizontal size={24} color={colors.white} />
-        </Pressable>
+        <Tap onPress={() => setShowFilters(true)} accessibilityRole="button" accessibilityLabel={tt('Filters')} style={{}}>
+          <View style={s.filter}><SlidersHorizontal size={24} color={colors.white} /></View>
+        </Tap>
       </View>
       <View style={{ flexGrow: 0 }}>
         <FlatList horizontal showsHorizontalScrollIndicator={false} data={categoriesWithPlaces(places)} extraData={lang} keyExtractor={(c) => c} contentContainerStyle={s.chips}
@@ -471,7 +473,7 @@ const s = StyleSheet.create({
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: '#333232', paddingVertical: 8 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' },
   mic: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  filter: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primaryText, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primaryText, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  filter: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   chips: { paddingHorizontal: 4, paddingTop: 8, borderBottomWidth: 0 },
   hint: { color: colors.sub, fontSize: 12, marginHorizontal: 16, marginTop: 8 },
   tagRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, flexGrow: 0 },
