@@ -649,4 +649,10 @@ export const HI: Record<string, string> = {
   "Find places": "जगहें खोजें",
   "Know fees and timings": "फीस और समय जानें",
   "Save and share": "सेव करें और शेयर करें",
+  "Hours": "समय",
+  "Counter": "काउंटर",
+  "Online": "ऑनलाइन",
+  "Counter price": "काउंटर पर कीमत",
+  "Online price": "ऑनलाइन कीमत",
+  "Not verified": "पुष्टि नहीं हुई",
 };

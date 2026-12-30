@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { LayoutChangeEvent, Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Baby, ChevronLeft, Clock, Heart, Share2, Star } from 'lucide-react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Modal, NativeScrollEvent, NativeSyntheticEvent, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Baby, ChevronLeft, Clock, Info, MapPin, Navigation, Share2, Star, Ticket } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Coords, Place } from '../types';
 import { colors } from '../theme';
 import { SUPPORT_EMAIL } from '../config';
 import { photos } from '../data/photos';
+import { tints } from '../data/tints';
 import { DAY_NAMES, FULL_DAY_NAMES, getStatus } from '../lib/status';
 import { formatFee, hasPrice } from '../lib/pricing';
 import { formatAway } from '../lib/distance';
@@ -27,50 +28,83 @@ import { HeartButton, Tap } from './Tap';
 type Nearby = { place: Place; km: number };
 type Props = { place: Place | null; km: number | null; loc: Coords | null; locState: 'idle' | 'asking' | 'denied' | 'error'; onAllowLocation: () => void; day: number; today: Date | null; saved: boolean; nearby: Nearby[]; onOpenPlace: (id: string) => void; onClose: () => void; onToggleSave: () => void };
 
-const PAGE_BG = '#ffffff';
-const HERO_H = 280;
-const STATUS_TONE = {
-  open: { bg: colors.fill, fg: colors.ink },
-  closed: { bg: '#fee2e2', fg: '#991b1b' },
-  partial: { bg: '#fef3c7', fg: '#92400e' },
-  unknown: { bg: colors.fill, fg: colors.sub },
-} as const;
+const HERO_H = 440;
+/** Colours for text on the dark, photo-tinted page. */
+const L = { text: '#ffffff', body: 'rgba(255,255,255,0.84)', sub: 'rgba(255,255,255,0.62)', line: 'rgba(255,255,255,0.14)', chip: 'rgba(255,255,255,0.1)', chipLine: 'rgba(255,255,255,0.18)', link: '#FFA463' };
+const DOT: Record<string, string> = { open: '#7CE0A0', closed: '#F87171', partial: '#FBBF24', unknown: 'rgba(255,255,255,0.5)' };
 
 export const directionsUrl = (p: Place) =>
   Platform.OS === 'ios'
     ? `http://maps.apple.com/?daddr=${p.lat},${p.lng}&q=${encodeURIComponent(p.name)}`
     : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
-
-function Card({ title, children, onLayout }: { title?: string; children: React.ReactNode; onLayout?: (e: LayoutChangeEvent) => void }) {
-  return (
-    <View style={s.card} onLayout={onLayout}>
-      {title ? <Txt w="bold" style={s.cardTitle}>{title}</Txt> : null}
-      {children}
-    </View>
-  );
-}
-type NavItem = { key: string; label: string };
 /** The photo has a dark fade at its top edge, so the browser bar takes that darker colour and the two look like one surface. */
 function darken(rgb: string, keep: number) {
   const m = rgb.match(/\d+/g);
   if (!m) return '#2b2623';
   return `rgb(${m.slice(0, 3).map((n) => Math.round(Number(n) * keep)).join(', ')})`;
 }
-function PillNav({ items, active, onPick }: { items: NavItem[]; active: string; onPick: (k: string) => void }) {
+/** The dark page colour for a place: taken from its photo, or from the placeholder colour when it has none. */
+function tintFor(p: Place): string {
+  if (tints[p.id]) return tints[p.id];
+  const m = /^#?([0-9a-f]{6})$/i.exec(p.color ?? '');
+  if (!m) return '#2b2623';
+  const n = parseInt(m[1], 16);
+  const ch = (v: number) => Math.round(v * 0.22).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+/** Melts the bottom of the photo into the page colour: many thin strips whose opacity rises on a smooth curve. */
+function Fade({ color, height }: { color: string; height: number }) {
+  const strip = 3; // whole pixels, no overlap, so no seams show between strips
+  const steps = Math.round(height / strip);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.navRow}>
-      {items.map((it) => {
-        const on = it.key === active;
-        return (
-          <Pressable key={it.key} onPress={() => onPick(it.key)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.navPill, on && s.navPillOn]}>
-            <Txt w={on ? 'bold' : 'semi'} style={{ fontSize: 13, color: on ? colors.white : colors.text }}>{it.label}</Txt>
-          </Pressable>
-        );
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: steps * strip }}>
+      {Array.from({ length: steps }).map((_, i) => {
+        const t = (i + 0.5) / steps;
+        return <View key={i} style={{ height: strip, backgroundColor: color, opacity: Math.min(1, t * t * (3 - 2 * t) * 1.04) }} />;
       })}
-    </ScrollView>
+    </View>
   );
 }
+/** The page's own wording for a ticket line: strips a trailing "(counter)" or "(online)" and says which it was. */
+function ticketMode(label: string): { name: string; mode: 'counter' | 'online' | null } {
+  const m = /^(.*?)\s*\((counter|online)\)\s*$/i.exec(label);
+  return m ? { name: m[1], mode: m[2].toLowerCase() as 'counter' | 'online' } : { name: label, mode: null };
+}
+const isPrice = (v: string) => /^(₹\s?[\d,]+|free)$/i.test(v.trim());
+
+function Notch({ color, side }: { color: string; side: 'top' | 'bottom' }) {
+  return <View style={[s.notch, { backgroundColor: color }, side === 'top' ? { top: -9 } : { bottom: -9 }]} />;
+}
+function TicketCard({ label, sub, value, unverified, bg }: { label: string; sub?: string; value: string; unverified?: boolean; bg: string }) {
+  const priced = isPrice(value);
+  return (
+    <View style={s.ticket}>
+      <View style={{ flex: 1, padding: 16, paddingRight: 12, gap: 2, justifyContent: 'center' }}>
+        {sub ? <Txt w="bold" style={{ fontSize: 10.5, letterSpacing: 1.3, color: colors.primaryText }}>{sub.toUpperCase()}</Txt> : null}
+        <Txt w="bold" style={{ fontSize: 16, lineHeight: 20, color: colors.heading }}>{tr(label)}</Txt>
+        {priced ? null : <Txt w="semi" style={{ fontSize: 14, lineHeight: 20, color: colors.text }}>{tr(value)}</Txt>}
+        {unverified ? <View style={s.unv}><Txt w="bold" style={{ fontSize: 11, color: '#8a5a00' }}>{tr('Not verified')}</Txt></View> : null}
+      </View>
+      {priced ? (
+        <>
+          <View style={s.perf}>{Array.from({ length: 9 }).map((_, i) => <View key={i} style={s.perfDot} />)}</View>
+          <View style={s.stub}><Txt w="bold" style={{ fontSize: value.length > 5 ? 26 : 28, color: colors.primaryText }}>{tr(value.trim())}</Txt></View>
+          <Notch color={bg} side="top" /><Notch color={bg} side="bottom" />
+        </>
+      ) : null}
+    </View>
+  );
+}
+function Sect({ title, children, gap = 8 }: { title?: string; children: React.ReactNode; gap?: number }) {
+  return (
+    <View style={{ paddingTop: 18, gap }}>
+      {title ? <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{title}</Txt> : null}
+      {children}
+    </View>
+  );
+}
+const Chip2 = ({ children }: { children: React.ReactNode }) => <View style={s.chip}>{children}</View>;
 function AboutText({ text }: { text: string }) {
   const [more, setMore] = useState(false);
   const long = text.length > 150; // about three lines on a phone
@@ -79,22 +113,41 @@ function AboutText({ text }: { text: string }) {
       <Txt style={s.body} numberOfLines={more ? undefined : 3}>{text}</Txt>
       {long ? (
         <Tap onPress={() => setMore(!more)} accessibilityRole="button" hitSlop={8} to={0.95} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-          <Txt w="bold" style={{ fontSize: 14, color: colors.primaryText }}>{more ? tr('Show less') : tr('Show more')}</Txt>
+          <Txt w="bold" style={{ fontSize: 14, color: L.link }}>{more ? tr('Show less') : tr('Show more')}</Txt>
         </Tap>
       ) : null}
     </View>
   );
 }
-const Body = ({ children }: { children: React.ReactNode }) => <Txt style={s.body}>{children}</Txt>;
 function Row({ label, value, unverified }: { label: string; value: string; unverified?: boolean }) {
   return (
     <View style={s.row}>
       <Txt style={[s.body, { flex: 1 }]}>{tr(label)}</Txt>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1 }}>
-        {value === 'Not available' ? <NotAvailable size={15} /> : <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1 }]}>{tr(value)}</Txt>}
+        {value === 'Not available' ? <NotAvailable size={15} /> : <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1, color: L.text }]}>{tr(value)}</Txt>}
         {unverified ? <Unverified /> : null}
       </View>
     </View>
+  );
+}
+type TabKey = 'about' | 'hours' | 'tickets' | 'getting';
+const TAB_ICON = { about: Info, hours: Clock, tickets: Ticket, getting: Navigation } as const;
+function Tabs({ items, active, onPick }: { items: { key: TabKey; label: string }[]; active: TabKey; onPick: (k: TabKey) => void }) {
+  return (
+    <Glass tone="dark" radius={27} intensity={30} style={s.tabs}>
+      {items.map((it) => {
+        const on = it.key === active;
+        const Icon = TAB_ICON[it.key];
+        return (
+          <Tap key={it.key} onPress={() => onPick(it.key)} accessibilityRole="tab" accessibilityLabel={it.label} accessibilityState={{ selected: on }} to={0.94} style={{ flex: on ? 1.9 : 1 }}>
+            <View style={[s.tab, on && s.tabOn]}>
+              <Icon size={on ? 18 : 21} color={on ? colors.white : 'rgba(255,255,255,0.82)'} strokeWidth={2.2} />
+              {on ? <Txt w="bold" numberOfLines={1} style={{ fontSize: 13, color: colors.white }}>{it.label}</Txt> : null}
+            </View>
+          </Tap>
+        );
+      })}
+    </Glass>
   );
 }
 const CircleBtn = ({ children, onPress, label, side, top }: { children: React.ReactNode; onPress: () => void; label: string; side: 'left' | 'right'; top: number }) => (
@@ -106,8 +159,9 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   const { width } = useWindowDimensions();
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [tab, setTab] = useState<TabKey>('about');
+  const [mode, setMode] = useState<'counter' | 'online'>('online');
   const scroller = useRef<any>(null);
-  // Every place opens at the top; the person scrolls down themselves.
   // Preview only: let the photo run under the phone's status bar, with no white strip above it.
   useBarOverlay(!!place, '#ffffff');
   useEffect(() => {
@@ -123,19 +177,16 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
     }, 450);
     return () => { live = false; clearTimeout(t); setTopBarColor(null); };
   }, [!!place]);
-  useEffect(() => { setPage(0); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
-  const ys = useRef<Record<string, number>>({});
-  const [activeSec, setActiveSec] = useState('about');
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => { ys.current = {}; setActiveSec('about'); setStuck(false); }, [place?.id]);
+  // Every place opens at the top, on its About tab.
+  useEffect(() => { setPage(0); setTab('about'); setMode('online'); scroller.current?.scrollTo({ y: 0, animated: false }); }, [place?.id]);
   const p = place;
+  const bg = useMemo(() => (p ? tintFor(p) : '#2b2623'), [p?.id]);
   if (!p) return null;
 
   // One photo per place today. Add more entries here later and the swipe + dots appear automatically.
   const images: (typeof photos)[string][] = photos[p.id] ? [photos[p.id]] : [];
   const slides = Math.max(1, images.length);
   const st = getStatus(p, day, today ?? undefined);
-  const tone = STATUS_TONE[st.kind];
   const stText = statusText(p, day, today);
   const open = [1, 2, 3, 4, 5, 6, 0].filter((d) => !(p.closedDays ?? []).includes(d)).map((d) => DAY_NAMES[d]);
   const fee = formatFee(p, day);
@@ -149,30 +200,13 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
   if (p.metro && !p.metroUnverified) facts.push(tr('Metro: {station}', { station: p.metro.replace(/\s*\(.*\)$/, '') }));
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / width));
   const top = insets.top + 8 + (inFrame ? 53 : 0);
-  // Section pills: each section reports where it sits, tapping a pill scrolls there, scrolling lights the pill up.
-  const mark = (k: string) => (e: LayoutChangeEvent) => { ys.current[k] = e.nativeEvent.layout.y; };
-  const SHEET_Y = HERO_H - 24 + 16;
-  const navItems: NavItem[] = [
-    { key: 'about', label: tr('About') }, { key: 'hours', label: tr('Opening hours') }, { key: 'tickets', label: tr('Tickets') },
-    { key: 'getting', label: tr('Getting there') },
-    ...(p.rating ? [{ key: 'rating', label: tr('Google rating') }] : []),
-    ...(nearby.length ? [{ key: 'nearby', label: tr('Nearby places') }] : []),
+  const tabs: { key: TabKey; label: string }[] = [
+    { key: 'about', label: tr('About') }, { key: 'hours', label: tr('Hours') }, { key: 'tickets', label: tr('Tickets') }, { key: 'getting', label: tr('Getting there') },
   ];
-  const NAV_H = top + 52;
-  const onMainScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = e.nativeEvent.contentOffset.y;
-    const st = y > HERO_H - NAV_H;
-    if (st !== stuck) setStuck(st);
-    let cur = navItems[0].key;
-    for (const it of navItems) { const at = ys.current[it.key]; if (at != null && SHEET_Y + at - NAV_H - 24 <= y) cur = it.key; }
-    if (cur !== activeSec) setActiveSec(cur);
-  };
-  const goTo = (k: string) => {
-    const at = ys.current[k];
-    if (at == null) return;
-    setActiveSec(k);
-    scroller.current?.scrollTo({ y: Math.max(0, SHEET_Y + at - NAV_H - 8), animated: true });
-  };
+  // Ticket lines: when the same fare has a counter and an online price, a switch picks which to show.
+  const parsed = p.tickets.map((t) => ({ ...t, ...ticketMode(t.label) }));
+  const hasModes = parsed.some((t) => t.mode === 'counter') && parsed.some((t) => t.mode === 'online');
+  const shownTickets = parsed.filter((t) => !hasModes || t.mode === null || t.mode === mode);
   // Message for friends and family: only facts we actually have.
   const onShare = async () => {
     const lines = [tr('Check out {name} ({area}) on Ghummakad', { name: p.name, area: p.area })];
@@ -185,10 +219,10 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: PAGE_BG }}>
-        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} onScroll={onMainScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 120 }}>
-          {/* Photos */}
-          <View style={{ height: HERO_H, backgroundColor: '#e9e9ef' }}>
+      <View style={{ flex: 1, backgroundColor: bg }}>
+        <ScrollView key={p.id} ref={scroller} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 130 }}>
+          {/* Photo, melting into the page colour */}
+          <View style={{ height: HERO_H, backgroundColor: bg }}>
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} scrollEnabled={slides > 1}>
               {(images.length ? images : [null]).map((_, i) => (
                 <View key={i} style={{ width, height: HERO_H }}>
@@ -197,64 +231,102 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
               ))}
             </ScrollView>
             <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 70, experimental_backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0))' }} />
+            <Fade color={bg} height={300} />
             {slides > 1 ? (
               <View style={s.dots} pointerEvents="none">
                 {Array.from({ length: slides }).map((_, i) => <View key={i} style={[s.dot, i === page && s.dotOn]} />)}
               </View>
             ) : null}
+            <View pointerEvents="none" style={s.title}>
+              <Txt w="bold" style={s.kicker}>{`${tr(p.category)} · ${areaLabel(p)}`.toUpperCase()}</Txt>
+              <Txt w="bold" style={s.name}>{p.name}</Txt>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 }}>
+                {km != null ? <View style={s.meta}><MapPin size={15} color="#fff" strokeWidth={2.2} /><Txt w="semi" style={s.metaTxt}>{formatAway(km)}</Txt></View> : null}
+                {p.rating ? <View style={s.meta}><Star size={14} color="#FFC83D" fill="#FFC83D" strokeWidth={1.5} /><Txt w="semi" style={s.metaTxt}>{p.rating.score.toFixed(1)}</Txt></View> : null}
+              </View>
+            </View>
           </View>
 
-          {/* Content */}
-          <View style={s.sheet}>
-            <View style={s.cards}>
-              <Card>
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-                  <Txt w="bold" style={{ flex: 1, fontSize: 24, lineHeight: 30 }}>{p.name}</Txt>
-                  <Tap onPress={onShare} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Share')} style={{}}>
-                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.fill, alignItems: 'center', justifyContent: 'center' }}><Share2 size={20} color={colors.ink} strokeWidth={2.2} /></View>
-                  </Tap>
-                </View>
-                <Txt style={{ fontSize: 15, color: colors.sub, marginTop: -4 }}>{areaLabel(p)}{km != null ? ` · ${formatAway(km)}` : ''}</Txt>
-              </Card>
+          <View style={{ marginTop: -56, paddingHorizontal: 16 }}>
+            <Tabs items={tabs} active={tab} onPick={setTab} />
+          </View>
 
-              <View style={{ marginHorizontal: -16 }}><PillNav items={navItems} active={activeSec} onPick={goTo} /></View>
-
-              <Card title={tr('About')} onLayout={mark('about')}>
-                {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
-                <View style={s.chips}>
-                  <View style={[s.pill, { backgroundColor: tone.bg, flexDirection: 'row', alignItems: 'center' }]}>
-                    <Txt w="semi" style={{ fontSize: 13, color: tone.fg }}>{stText.text}</Txt>
-                    {stText.unverified ? <Unverified /> : null}
+          <View style={{ paddingHorizontal: 20 }}>
+            {tab === 'about' ? (
+              <>
+                <Sect title={tr('About')}>
+                  {p.description ? <AboutText text={p.description} /> : <NotAvailable size={15} />}
+                  <View style={s.chips}>
+                    <Chip2>
+                      <View style={[s.dotMark, { backgroundColor: DOT[st.kind] }]} />
+                      <Txt w="semi" style={s.chipTxt}>{stText.text}</Txt>
+                      {stText.unverified ? <Unverified /> : null}
+                    </Chip2>
+                    {p.duration ? <Chip2><Clock size={14} color="#fff" strokeWidth={2.2} /><Txt w="semi" style={s.chipTxt}>{tr('Typical visit: {time}', { time: p.duration })}</Txt></Chip2> : null}
+                    {p.kidsFriendly ? <Chip2><Baby size={15} color="#86EFAC" strokeWidth={2.2} /><Txt w="semi" style={s.chipTxt}>{tr('Kid-friendly')}</Txt></Chip2> : null}
+                    {facts.map((f) => <Chip2 key={f}><Txt w="semi" style={s.chipTxt}>{f}</Txt></Chip2>)}
                   </View>
-                  {p.duration ? (
-                    <View style={[s.pill, { backgroundColor: colors.fill, flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-                      <Clock size={14} color={colors.ink} strokeWidth={2.2} />
-                      <Txt w="semi" style={{ fontSize: 13 }}>{tr('Typical visit: {time}', { time: p.duration })}</Txt>
+                </Sect>
+                {p.thingsToKnow?.length ? (
+                  <Sect title={tr('Things to know')}>
+                    {p.thingsToKnow.map((t) => (
+                      <View key={t} style={s.tip}><View style={s.bullet} /><Txt style={[s.body, { flex: 1 }]}>{t}</Txt></View>
+                    ))}
+                  </Sect>
+                ) : null}
+                {p.rating ? (
+                  <Sect title={tr('Google rating')}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                      <Txt w="bold" style={{ fontSize: 34, lineHeight: 40, color: L.text }}>{p.rating.score.toFixed(1)}</Txt>
+                      <View style={{ gap: 2 }}>
+                        <View style={{ flexDirection: 'row', gap: 2 }}>
+                          {[1, 2, 3, 4, 5].map((i) => <Star key={i} size={16} color="#FFC83D" strokeWidth={2} fill={p.rating!.score >= i - 0.25 ? '#FFC83D' : 'transparent'} />)}
+                        </View>
+                        <Txt style={{ fontSize: 13, color: L.sub }}>{tr('{count} Google reviews', { count: formatCount(p.rating.count) })}</Txt>
+                      </View>
                     </View>
-                  ) : null}
-                  {p.kidsFriendly ? (
-                    <View style={[s.pill, { backgroundColor: '#dcfce7', flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-                      <Baby size={15} color="#166534" strokeWidth={2.2} />
-                      <Txt w="semi" style={{ fontSize: 13, color: '#166534' }}>{tr('Kid-friendly')}</Txt>
-                    </View>
-                  ) : null}
-                  {facts.map((f) => (
-                    <View key={f} style={[s.pill, { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line }]}>
-                      <Txt w="semi" style={{ fontSize: 13 }}>{f}</Txt>
-                    </View>
-                  ))}
-                </View>
-              </Card>
+                    <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>{tr('Source: {source}. Checked {date}. Ratings change over time.', { source: p.rating.source, date: formatChecked(p.rating.checked) })}</Txt>
+                    <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(googleReviewsUrl(p))}>
+                      <Txt w="semi" style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('See reviews on Google Maps')}</Txt>
+                    </Pressable>
+                  </Sect>
+                ) : null}
+                <Sect title={tr('What’s allowed')}>
+                  {p.rules.length ? p.rules.map((r) => <Row key={r.label} label={r.label} value={r.value} />) : <NotAvailable size={15} />}
+                </Sect>
+                {nearby.length ? (
+                  <Sect title={tr('Nearby places')}>
+                    <Txt style={{ fontSize: 13, color: L.sub }}>{tr('Close by, so you can visit more than one in a day.')}</Txt>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }} style={{ marginHorizontal: -20 }}>
+                      <View style={{ width: 8 }} />
+                      {nearby.map(({ place: n, km: d }) => (
+                        <Tap key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })} to={0.96} style={s.near}>
+                          <View style={{ borderRadius: 14, overflow: 'hidden' }}><PlaceVisual place={n} height={84} radius={{}} /></View>
+                          <Txt w="semi" numberOfLines={1} style={{ fontSize: 14, color: L.text }}>{n.name}</Txt>
+                          <Txt numberOfLines={1} style={{ fontSize: 12, color: L.sub }}>{tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
+                          {getStatus(n, day).kind === 'closed' ? <Txt w="semi" numberOfLines={1} style={{ fontSize: 12, color: '#F87171' }}>{getStatus(n, day).label}</Txt> : null}
+                        </Tap>
+                      ))}
+                      <View style={{ width: 8 }} />
+                    </ScrollView>
+                  </Sect>
+                ) : null}
+                <Sect>
+                  <Txt style={{ fontSize: 12, lineHeight: 18, color: L.sub }}>
+                    {tr('Source: {source}.', { source: p.source })} {p.verifiedNote}
+                    {p.photoCredit ? `\n${tr('Photo: {credit} (Wikimedia Commons)', { credit: p.photoCredit })}` : ''}
+                    {p.duration && p.durationSource ? `\n${tr('Typical visit time is how long people usually spend here, including walking around. Source: {source}.', { source: p.durationSource })}` : ''}
+                    {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
+                  </Txt>
+                  <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
+                    <Txt style={{ fontSize: 14, color: L.link, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
+                  </Pressable>
+                </Sect>
+              </>
+            ) : null}
 
-              {p.thingsToKnow?.length ? (
-                <Card title={tr('Things to know')}>
-                  {p.thingsToKnow.map((t) => (
-                    <View key={t} style={s.tip}><View style={s.bullet} /><Txt style={[s.body, { flex: 1 }]}>{t}</Txt></View>
-                  ))}
-                </Card>
-              ) : null}
-
-              <Card title={tr('Opening hours')} onLayout={mark('hours')}>
+            {tab === 'hours' ? (
+              <Sect title={tr('Opening hours')}>
                 {p.closedDays ? (
                   <>
                     <Row label="Open" value={open.join(', ')} />
@@ -265,106 +337,62 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
                   <Txt style={[s.body, { flex: 1 }]}>{tr('Timing')}</Txt>
                   {p.hoursText ? (
                     <View style={{ flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1 }}>
-                      <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1 }]}>{p.hoursText.replace(/ (AM|PM)/g, '\u00a0$1').replace(/ – /g, '\u00a0–\u2060\u00a0')}</Txt>
+                      <Txt w="semi" style={[s.body, { textAlign: 'right', flexShrink: 1, color: L.text }]}>{p.hoursText.replace(/ (AM|PM)/g, '\u00a0$1').replace(/ – /g, '\u00a0–\u2060\u00a0')}</Txt>
                       {p.hoursUnverified ? <Unverified /> : null}
                     </View>
                   ) : <NotAvailable size={15} />}
                 </View>
                 {usesSun(p) ? (() => { const sun = sunTimes(today ?? new Date(), p.city ?? 'delhi'); return (
-                  <Txt style={{ fontSize: 13, lineHeight: 19, color: colors.sub }}>{tr('Sunrise and sunset change through the year. Today in {city}: sunrise about {rise}, sunset about {set}.', { city: tr(CITIES[p.city ?? 'delhi'].name), rise: clock(sun.rise), set: clock(sun.set) })}</Txt>
+                  <Txt style={{ fontSize: 13, lineHeight: 19, color: L.sub }}>{tr('Sunrise and sunset change through the year. Today in {city}: sunrise about {rise}, sunset about {set}.', { city: tr(CITIES[p.city ?? 'delhi'].name), rise: clock(sun.rise), set: clock(sun.set) })}</Txt>
                 ); })() : null}
                 {st.note ? <View style={s.note}><Txt style={{ fontSize: 14, color: colors.warn }}>{st.note}</Txt></View> : null}
-              </Card>
+              </Sect>
+            ) : null}
 
-              <Card title={tr('Tickets')} onLayout={mark('tickets')}>
-                {p.tickets.length ? p.tickets.map((t) => <Row key={t.label} label={t.label} value={t.value} unverified={t.unverified} />) : <NotAvailable size={15} />}
-              </Card>
-
-
-              <View onLayout={mark('getting')}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
-
-              {p.rating ? (
-              <Card title={tr('Google rating')} onLayout={mark('rating')}>
-                {p.rating ? (
-                  <>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Txt w="bold" style={{ fontSize: 34, lineHeight: 40 }}>{p.rating.score.toFixed(1)}</Txt>
-                      <View style={{ gap: 2 }}>
-                        <View style={{ flexDirection: 'row', gap: 2 }}>
-                          {[1, 2, 3, 4, 5].map((i) => (
-                            <Star key={i} size={16} color={colors.ink} strokeWidth={2}
-                              fill={p.rating!.score >= i - 0.25 ? colors.ink : 'transparent'} />
-                          ))}
+            {tab === 'tickets' ? (
+              <Sect title={tr('Tickets')} gap={12}>
+                {hasModes ? (
+                  <View style={s.seg}>
+                    {(['counter', 'online'] as const).map((m) => (
+                      <Tap key={m} onPress={() => setMode(m)} accessibilityRole="button" accessibilityState={{ selected: mode === m }} to={0.96} style={{ flex: 1 }}>
+                        <View style={[s.segIn, mode === m && { backgroundColor: colors.white }]}>
+                          <Txt w={mode === m ? 'bold' : 'semi'} style={{ fontSize: 13, color: mode === m ? colors.heading : 'rgba(255,255,255,0.8)' }}>{m === 'counter' ? tr('Counter') : tr('Online')}</Txt>
                         </View>
-                        <Txt style={{ fontSize: 13, color: colors.sub }}>{tr('{count} Google reviews', { count: formatCount(p.rating.count) })}</Txt>
-                      </View>
-                    </View>
-                    <Txt style={{ fontSize: 12, lineHeight: 18, color: colors.sub }}>
-                      {tr('Source: {source}. Checked {date}. Ratings change over time.', { source: p.rating.source, date: formatChecked(p.rating.checked) })}
-                    </Txt>
-                  </>
-                ) : <NotAvailable size={15} />}
-                <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(googleReviewsUrl(p))}>
-                  <Txt w="semi" style={{ fontSize: 14, color: colors.secondary, textDecorationLine: 'underline' }}>{tr('See reviews on Google Maps')}</Txt>
-                </Pressable>
-              </Card>
-              ) : null}
-
-              <Card title={tr('What’s allowed')}>
-                {p.rules.length ? p.rules.map((r) => <Row key={r.label} label={r.label} value={r.value} />) : <NotAvailable size={15} />}
-              </Card>
-
-              <Card>
-                <Txt style={{ fontSize: 12, lineHeight: 18, color: colors.sub }}>
-                  {tr('Source: {source}.', { source: p.source })} {p.verifiedNote}
-                  {p.photoCredit ? `\n${tr('Photo: {credit} (Wikimedia Commons)', { credit: p.photoCredit })}` : ''}
-                  {p.duration && p.durationSource ? `\n${tr('Typical visit time is how long people usually spend here, including walking around. Source: {source}.', { source: p.durationSource })}` : ''}
-                  {p.kidsFriendly ? `\n${tr('Kid-friendly: listed by {source}.', { source: p.kidsFriendly })}` : ''}
-                </Txt>
-                <Pressable accessibilityRole="link" hitSlop={{ top: 12, bottom: 12 }} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Correction: ${p.name}`)}`)}>
-                  <Txt style={{ fontSize: 14, color: colors.primary, textDecorationLine: 'underline' }}>{tr('Report wrong information')}</Txt>
-                </Pressable>
-              </Card>
-              {nearby.length ? (
-                <Card title={tr('Nearby places')} onLayout={mark('nearby')}>
-                  <Txt style={{ fontSize: 13, color: colors.sub }}>{tr('Close by, so you can visit more than one in a day.')}</Txt>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingTop: 4 }}>
-                    {nearby.map(({ place: n, km: d }) => (
-                      <Pressable key={n.id} onPress={() => onOpenPlace(n.id)} accessibilityRole="button" accessibilityLabel={tr('Open {name}', { name: n.name })}
-                        style={({ pressed }) => [s.near, { opacity: pressed ? 0.7 : 1 }]}>
-                        <View style={{ borderRadius: 12, overflow: 'hidden' }}><PlaceVisual place={n} height={84} radius={{}} /></View>
-                        <Txt w="semi" numberOfLines={1} style={{ fontSize: 14 }}>{n.name}</Txt>
-                        <Txt numberOfLines={1} style={{ fontSize: 12, color: colors.sub }}>{tr('{dist} from here', { dist: d < 1 ? tr('Under 1 km') : tr('{n} km', { n: d.toFixed(1) }) })}</Txt>
-                        {getStatus(n, day).kind === 'closed' ? <Txt w="semi" numberOfLines={1} style={{ fontSize: 12, color: STATUS_TONE.closed.fg }}>{getStatus(n, day).label}</Txt> : null}
-                      </Pressable>
+                      </Tap>
                     ))}
-                  </ScrollView>
-                </Card>
-              ) : null}
+                  </View>
+                ) : null}
+                {shownTickets.length
+                  ? shownTickets.map((t) => <TicketCard key={t.label} label={t.name} sub={t.mode ? (t.mode === 'online' ? tr('Online price') : tr('Counter price')) : undefined} value={t.value} unverified={t.unverified} bg={bg} />)
+                  : <NotAvailable size={15} />}
+              </Sect>
+            ) : null}
 
-            </View>
+            {tab === 'getting' ? (
+              <Sect>
+                <View style={s.whitePanel}><CommuteCards place={p} km={km} from={loc} day={day} locState={locState} onAllowLocation={onAllowLocation} /></View>
+              </Sect>
+            ) : null}
           </View>
         </ScrollView>
 
-        {stuck ? (
-          <View style={[s.sticky, { height: NAV_H }]}>
-            <View style={{ position: 'absolute', left: 68, right: 68, top: top + 4 }}>
-              <PillNav items={navItems} active={activeSec} onPick={goTo} />
-            </View>
-          </View>
-        ) : null}
         <CircleBtn onPress={onClose} label={tr('Back')} side="left" top={top}><ChevronLeft size={26} color={colors.white} /></CircleBtn>
-        <HeartButton saved={saved} onPress={onToggleSave} style={{ position: 'absolute', top, right: 16 }} label={saved ? tr('Remove from saved') : tr('Save place')} />
+        <View style={{ position: 'absolute', top, right: 16, flexDirection: 'row', gap: 10 }}>
+          <Tap onPress={onShare} hitSlop={4} accessibilityRole="button" accessibilityLabel={tr('Share')} style={s.circle2}>
+            <Glass tone="dark" radius={22} intensity={30} style={s.circleIn}><Share2 size={20} color={colors.white} strokeWidth={2.2} /></Glass>
+          </Tap>
+          <HeartButton saved={saved} onPress={onToggleSave} label={saved ? tr('Remove from saved') : tr('Save place')} />
+        </View>
 
         <ShareSheet text={shareMsg} onClose={() => setShareMsg(null)} />
 
         {/* Bottom bar */}
         <View pointerEvents="box-none" style={[s.barWrap, { bottom: Math.max(insets.bottom, 10) + 8 }]}>
-        <Glass radius={36} style={s.bar}>
+        <Glass tone="dark" radius={36} style={s.bar}>
           <View style={{ flexShrink: 1 }}>
-            <Txt style={{ fontSize: 12, color: colors.sub }}>{tr('Entry fee')}</Txt>
+            <Txt style={{ fontSize: 12, color: L.sub }}>{tr('Entry fee')}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {fee ? <Txt w="bold" style={{ fontSize: 20 }}>{fee}</Txt> : <NotAvailable size={14} />}
+              {fee ? <Txt w="bold" style={{ fontSize: 20, color: L.text }}>{fee}</Txt> : <NotAvailable size={14} />}
               {fee && p.price.unverified ? <Unverified /> : null}
             </View>
           </View>
@@ -381,25 +409,37 @@ export function PlaceDetail({ place, km, loc, locState, onAllowLocation, day, to
 }
 
 const s = StyleSheet.create({
-  navRow: { gap: 8, paddingHorizontal: 16, paddingVertical: 4 },
-  navPill: { minHeight: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.fill, borderWidth: 1, borderColor: colors.line },
-  navPillOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  sticky: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.line },
-  sheet: { marginTop: -24, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: PAGE_BG, paddingTop: 16 },
-  cards: { paddingHorizontal: 16 },
-  card: { paddingVertical: 20, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
-  cardTitle: { fontSize: 18, color: colors.ink },
-  body: { fontSize: 15, lineHeight: 22, color: colors.heading },
+  title: { position: 'absolute', left: 20, right: 20, bottom: 76 },
+  kicker: { fontSize: 12, letterSpacing: 1.4, color: 'rgba(255,255,255,0.85)', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 10 },
+  name: { fontSize: 34, lineHeight: 38, letterSpacing: -0.5, color: '#fff', marginTop: 4, textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 14 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metaTxt: { fontSize: 14, color: '#fff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 8 },
+  tabs: { flexDirection: 'row', alignItems: 'center', padding: 4, gap: 2 },
+  tab: { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
+  tabOn: { backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  body: { fontSize: 15, lineHeight: 23, color: L.body },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, minHeight: 28, paddingVertical: 2 },
   near: { width: 150, gap: 4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  pill: { minHeight: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  chip: { minHeight: 34, paddingHorizontal: 13, borderRadius: 17, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
+  chipTxt: { fontSize: 13, color: '#fff' },
+  dotMark: { width: 7, height: 7, borderRadius: 4 },
   tip: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary, marginTop: 9 },
   note: { backgroundColor: '#fef3c7', borderRadius: 10, padding: 10, marginTop: 4 },
+  ticket: { flexDirection: 'row', minHeight: 92, borderRadius: 20, backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  perf: { width: 2, marginVertical: 14, justifyContent: 'space-between', alignItems: 'center' },
+  perfDot: { width: 2, height: 5, borderRadius: 1, backgroundColor: 'rgba(70,35,10,0.28)' },
+  stub: { width: 116, alignItems: 'center', justifyContent: 'center' },
+  notch: { position: 'absolute', right: 116 - 8, width: 18, height: 18, borderRadius: 9 },
+  unv: { alignSelf: 'flex-start', backgroundColor: '#FFE9B8', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, marginTop: 4 },
+  seg: { flexDirection: 'row', padding: 3, borderRadius: 21, backgroundColor: L.chip, borderWidth: 1, borderColor: L.chipLine },
+  segIn: { height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  whitePanel: { backgroundColor: colors.white, borderRadius: 26, padding: 16 },
   circle: { position: 'absolute', width: 44, height: 44 },
+  circle2: { width: 44, height: 44 },
   circleIn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  dots: { position: 'absolute', bottom: 36, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dots: { position: 'absolute', bottom: 60, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.6)' },
   dotOn: { backgroundColor: colors.white, width: 9, height: 9, borderRadius: 5 },
   barWrap: { position: 'absolute', left: 16, right: 16 },
